@@ -1568,17 +1568,38 @@
     // =========================================================================
     const map = L.map('map', { zoomControl: true }).setView([55.735, 37.60], 11);
 
-    const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19
+    const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ru', {
+      attribution: '&copy; Google Maps',
+      maxZoom: 20
     }).addTo(map);
 
-    const osmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru', {
+      attribution: '&copy; Google Maps',
+      maxZoom: 20
+    });
+
+    const osmTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     });
 
-    L.control.layers({ 'Светлая карта': lightTiles, 'OpenStreetMap': osmTiles }, null, { position: 'topright' }).addTo(map);
+    const twoGisTiles = L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1', {
+      attribution: '&copy; 2GIS',
+      maxZoom: 18
+    });
+
+    const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri World Imagery',
+      maxZoom: 19
+    });
+
+    L.control.layers({
+      'Google Карты (Схема)': googleStreets,
+      'Google Спутник (Гибрид)': googleHybrid,
+      'OpenStreetMap': osmTiles,
+      '2ГИС (Москва)': twoGisTiles,
+      'Спутник (Esri)': esriSat
+    }, null, { position: 'topright', collapsed: false }).addTo(map);
 
     const layers = {
       campuses: L.layerGroup().addTo(map),
