@@ -10,13 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Yandex Maps API v2.1 -->
+  <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
 
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <style>
     :root {
@@ -1564,48 +1562,14 @@
     }
 
     // =========================================================================
-    // 1. ИНТЕРАКТИВНАЯ КАРТА LEAFLET
+    // 1. ИНТЕРАКТИВНАЯ КАРТА (ЯНДЕКС КАРТЫ API 2.1 + ВЫБОР СЛОЁВ)
     // =========================================================================
-    const map = L.map('map', { zoomControl: true }).setView([55.735, 37.60], 11);
-
-    const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ru', {
-      attribution: '&copy; Google Maps',
-      maxZoom: 20
-    }).addTo(map);
-
-    const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru', {
-      attribution: '&copy; Google Maps',
-      maxZoom: 20
-    });
-
-    const osmTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19
-    });
-
-    const twoGisTiles = L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1', {
-      attribution: '&copy; 2GIS',
-      maxZoom: 18
-    });
-
-    const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: '&copy; Esri World Imagery',
-      maxZoom: 19
-    });
-
-    L.control.layers({
-      'Google Карты (Схема)': googleStreets,
-      'Google Спутник (Гибрид)': googleHybrid,
-      'OpenStreetMap': osmTiles,
-      '2ГИС (Москва)': twoGisTiles,
-      'Спутник (Esri)': esriSat
-    }, null, { position: 'topright', collapsed: false }).addTo(map);
-
-    const layers = {
-      campuses: L.layerGroup().addTo(map),
-      waters: L.layerGroup().addTo(map),
-      routes: L.layerGroup().addTo(map),
-      flora: L.layerGroup().addTo(map)
+    let ymMap = null;
+    const layerCollections = {
+      campuses: null,
+      waters: null,
+      routes: null,
+      flora: null
     };
 
     function showSidebar(title, subtitle, html) {
@@ -1613,61 +1577,6 @@
       document.querySelector('.sidebar-hint').textContent = subtitle;
       document.getElementById('sidebar-content').innerHTML = html;
     }
-
-    // Add Campuses & Eco-routes
-    const jumpsContainer = document.getElementById('campus-jumps');
-    const allBtn = document.createElement('button');
-    allBtn.className = 'chip';
-    allBtn.textContent = 'Вся Москва';
-    allBtn.onclick = () => map.flyTo([55.735, 37.60], 11, { duration: 0.7 });
-    jumpsContainer.appendChild(allBtn);
-
-    PROJECT_DATA.campuses.forEach(c => {
-      // Quick jump button
-      const jb = document.createElement('button');
-      jb.className = 'chip';
-      jb.textContent = c.name;
-      jb.onclick = () => {
-        map.flyTo(c.coords, 14, { duration: 0.7 });
-        renderCampusSidebar(c);
-      };
-      jumpsContainer.appendChild(jb);
-
-      // Campus circle marker
-      const icon = L.divIcon({
-        className: '',
-        html: `<div class="custom-marker" style="width:32px;height:32px;background:${gradeColor(c.grade)}">${c.grade}</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      });
-
-      const marker = L.marker(c.coords, { icon }).addTo(layers.campuses);
-      marker.bindPopup(`
-        <div style="font-family:Inter,sans-serif; min-width:210px;">
-          <div style="font-weight:800; font-size:14px; margin-bottom:2px;">Корпус: ${c.name}</div>
-          <div style="font-size:12px; color:#52665a; margin-bottom:6px;">${c.address}</div>
-          <div style="font-size:12.5px;"><strong>ФА листьев:</strong> ${c.fa.toFixed(4)} (${c.gradeLabel})</div>
-          <div style="font-size:12.5px;"><strong>Ср. ИЗВ-6 воды:</strong> ${c.avgIzv.toFixed(2)}</div>
-        </div>
-      `);
-      marker.on('click', () => renderCampusSidebar(c));
-
-      // Eco-route polyline
-      const poly = L.polyline(c.routeCoords, {
-        color: '#6b46c1',
-        weight: 4,
-        opacity: 0.78,
-        dashArray: '8, 6'
-      }).addTo(layers.routes);
-      poly.bindPopup(`<strong>Экотропа: ${c.name}</strong><br>${c.routeDesc}`);
-      poly.on('click', () => {
-        showSidebar(`Экотропа: ${c.name}`, c.metroName + ' → ' + c.address, `
-          <p style="font-size:13.5px; margin-bottom:10px;">${c.routeDesc}</p>
-          <div class="stat-row"><span class="stat-key">Биотоп</span><span class="stat-val">${c.biotope}</span></div>
-          <div class="stat-row"><span class="stat-key">Оценка воздуха (ФА)</span><span class="stat-val"><span class="badge ${gradeBadgeClass(c.grade)}">${c.gradeLabel}</span></span></div>
-        `);
-      });
-    });
 
     function renderCampusSidebar(c) {
       showSidebar(`Корпус: ${c.name}`, c.address, `
@@ -1688,65 +1597,153 @@
       `);
     }
 
-    // Add Water points
-    PROJECT_DATA.waters.forEach(w => {
-      const col = w.izv >= 1.0 ? '#c53030' : (w.izv >= 0.5 ? '#dd6b20' : '#156585');
-      const icon = L.divIcon({
-        className: '',
-        html: `<div class="custom-marker water-marker" style="width:26px;height:26px;background:${col}"><span>💧</span></div>`,
-        iconSize: [26, 26],
-        iconAnchor: [13, 13]
-      });
-      const m = L.marker(w.coords, { icon }).addTo(layers.waters);
-      m.bindPopup(`
-        <div style="font-family:Inter,sans-serif; min-width:210px;">
-          <div style="font-weight:800; font-size:14px;">${w.name}</div>
-          <div style="font-size:12px; color:#52665a; margin-bottom:6px;">${w.district} · ${w.flow} · ${w.feed}</div>
-          <div style="font-size:12.5px;"><strong>ИЗВ-6:</strong> ${w.izv.toFixed(2)} | <strong>Fe:</strong> ${w.fe} мг/л | <strong>pH:</strong> ${w.pH}</div>
-        </div>
-      `);
-      m.on('click', () => {
-        showSidebar(w.name, `${w.district} · ${w.zone} · ${w.flow}`, `
-          <div style="margin-bottom:10px;">
-            <span class="badge ${w.izv >= 1 ? 'b-g5' : (w.izv >= 0.5 ? 'b-g4' : 'b-g2')}">ИЗВ-6 = ${w.izv.toFixed(2)}</span>
-            <span class="badge b-water" style="margin-left:4px;">${w.feed}</span>
-          </div>
-          <div class="stat-row"><span class="stat-key">pH (норма 6,5–8,5)</span><span class="stat-val">${w.pH}</span></div>
-          <div class="stat-row"><span class="stat-key">Жёсткость gH / kH</span><span class="stat-val">${w.gH} / ${w.kH} °dH</span></div>
-          <div class="stat-row"><span class="stat-key">NH₄⁺ / NH₄⁺ (tox)</span><span class="stat-val">${w.nh4} / ${w.nh4_tox.toFixed(3)} мг/л</span></div>
-          <div class="stat-row"><span class="stat-key">NO₃⁻ / NO₂⁻</span><span class="stat-val">${w.no3} / ${w.no2} мг/л</span></div>
-          <div class="stat-row"><span class="stat-key">Фосфаты PO₄³⁻</span><span class="stat-val">${w.po4} мг/л</span></div>
-          <div class="stat-row"><span class="stat-key">Железо Fe (ПДК 0,3)</span><span class="stat-val" style="color:${w.fe > 0.3 ? '#b91c1c' : '#166534'}">${w.fe} мг/л</span></div>
-          <div class="stat-row"><span class="stat-key">Медь Cu (ПДК 1,0)</span><span class="stat-val">${w.cu} мг/л</span></div>
-          <p style="font-size:12.8px; color:#991b1b; margin-top:10px;"><strong>Маркеры:</strong> ${w.alerts}</p>
-          <p style="font-size:12.8px; color:var(--text-muted); margin-top:6px;">${w.reason}</p>
-          <a href="${w.yandex}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--water);">Открыть точку на Яндекс Картах &rarr;</a>
-        `);
-      });
+    // Add quick campus jump buttons
+    const jumpsContainer = document.getElementById('campus-jumps');
+    const allBtn = document.createElement('button');
+    allBtn.className = 'chip';
+    allBtn.textContent = 'Вся Москва';
+    allBtn.onclick = () => {
+      if (ymMap) ymMap.setCenter([55.735, 37.60], 11, { duration: 450 });
+    };
+    jumpsContainer.appendChild(allBtn);
+
+    PROJECT_DATA.campuses.forEach(c => {
+      const jb = document.createElement('button');
+      jb.className = 'chip';
+      jb.textContent = c.name;
+      jb.onclick = () => {
+        if (ymMap) ymMap.setCenter(c.coords, 14, { duration: 450 });
+        renderCampusSidebar(c);
+      };
+      jumpsContainer.appendChild(jb);
     });
 
-    // Add Flora biomarks
-    PROJECT_DATA.atlas.forEach(p => {
-      const col = p.status === 'invasive' ? '#be185d' : '#15803d';
-      const icon = L.divIcon({
-        className: '',
-        html: `<div class="custom-marker" style="width:22px;height:22px;background:${col};font-size:11px;">🌿</div>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11]
+    ym.ready(() => {
+      ymMap = new ym.Map('map', {
+        center: [55.735, 37.60],
+        zoom: 11,
+        controls: ['zoomControl', 'fullscreenControl', 'typeSelector']
+      }, {
+        suppressMapOpenBlock: true
       });
-      const m = L.marker(p.coords, { icon }).addTo(layers.flora);
-      m.bindPopup(`<strong>${p.ru}</strong><br><em>${p.lat}</em><br><span style="font-size:12px;">${p.statusLabel}</span>`);
-      m.on('click', () => {
-        showSidebar(p.ru, `${p.lat} (${p.family})`, `
-          <div style="margin-bottom:10px;">
-            <span class="badge ${p.status === 'invasive' ? 'b-inv' : 'b-g1'}">${p.statusLabel}</span>
-          </div>
-          <p style="font-size:13px; margin-bottom:6px;"><strong>ЛРС:</strong> ${p.lrs}</p>
-          <p style="font-size:13px; margin-bottom:6px;"><strong>Основные БАВ:</strong> ${p.bav}</p>
-          <p style="font-size:13px; margin-bottom:6px;"><strong>Фармдействие:</strong> ${p.pharm}</p>
-          <p style="font-size:12.8px; color:var(--text-muted); margin-top:8px;"><strong>Экология:</strong> ${p.ecoRole}</p>
-        `);
+
+      // Custom map layers so user can switch Yandex, Google Streets, Google Satellite, OSM
+      const googleStreetsType = new ym.MapType('Google Карты', [
+        () => new ym.Layer('https://mt1.google.com/vt/lyrs=m&x=%x&y=%y&z=%z&hl=ru')
+      ]);
+      const googleHybridType = new ym.MapType('Google Спутник', [
+        () => new ym.Layer('https://mt1.google.com/vt/lyrs=y&x=%x&y=%y&z=%z&hl=ru')
+      ]);
+      const osmType = new ym.MapType('OpenStreetMap', [
+        () => new ym.Layer('https://tile.openstreetmap.org/%z/%x/%y.png')
+      ]);
+
+      ymMap.types.add('eco#googleStreets', googleStreetsType);
+      ymMap.types.add('eco#googleHybrid', googleHybridType);
+      ymMap.types.add('eco#osm', osmType);
+
+      const typeSelector = ymMap.controls.get('typeSelector');
+      if (typeSelector) {
+        typeSelector.options.set('panControl', false);
+      }
+
+      layerCollections.campuses = new ym.GeoObjectCollection();
+      layerCollections.waters = new ym.GeoObjectCollection();
+      layerCollections.routes = new ym.GeoObjectCollection();
+      layerCollections.flora = new ym.GeoObjectCollection();
+
+      // Campuses & Eco-routes
+      PROJECT_DATA.campuses.forEach(c => {
+        const pm = new ym.Placemark(c.coords, {
+          balloonContentHeader: `<strong>Корпус: ${c.name}</strong>`,
+          balloonContentBody: `<div style="font-size:12.5px;">${c.address}<br><strong>ФА листьев:</strong> ${c.fa.toFixed(4)} (${c.gradeLabel})<br><strong>Ср. ИЗВ-6 воды:</strong> ${c.avgIzv.toFixed(2)}</div>`,
+          iconContent: String(c.grade)
+        }, {
+          preset: 'islands#circleIcon',
+          iconColor: gradeColor(c.grade)
+        });
+        pm.events.add('click', () => renderCampusSidebar(c));
+        layerCollections.campuses.add(pm);
+
+        const routeLine = new ym.Polyline(c.routeCoords, {
+          balloonContent: `<strong>Экотропа: ${c.name}</strong><br>${c.routeDesc}`
+        }, {
+          strokeColor: '#6b46c1',
+          strokeWidth: 4,
+          strokeOpacity: 0.82,
+          strokeStyle: 'dash'
+        });
+        routeLine.events.add('click', () => {
+          showSidebar(`Экотропа: ${c.name}`, c.metroName + ' → ' + c.address, `
+            <p style="font-size:13.5px; margin-bottom:10px;">${c.routeDesc}</p>
+            <div class="stat-row"><span class="stat-key">Биотоп</span><span class="stat-val">${c.biotope}</span></div>
+            <div class="stat-row"><span class="stat-key">Оценка воздуха (ФА)</span><span class="stat-val"><span class="badge ${gradeBadgeClass(c.grade)}">${c.gradeLabel}</span></span></div>
+          `);
+        });
+        layerCollections.routes.add(routeLine);
       });
+
+      // Waters
+      PROJECT_DATA.waters.forEach(w => {
+        const col = w.izv >= 1.0 ? '#c53030' : (w.izv >= 0.5 ? '#dd6b20' : '#156585');
+        const wm = new ym.Placemark(w.coords, {
+          balloonContentHeader: `<strong>${w.name}</strong>`,
+          balloonContentBody: `<div style="font-size:12.5px;">${w.district} · ${w.flow} · ${w.feed}<br><strong>ИЗВ-6:</strong> ${w.izv.toFixed(2)} | <strong>Fe:</strong> ${w.fe} мг/л | <strong>pH:</strong> ${w.pH}</div>`,
+          iconContent: '💧'
+        }, {
+          preset: 'islands#circleIcon',
+          iconColor: col
+        });
+        wm.events.add('click', () => {
+          showSidebar(w.name, `${w.district} · ${w.zone} · ${w.flow}`, `
+            <div style="margin-bottom:10px;">
+              <span class="badge ${w.izv >= 1 ? 'b-g5' : (w.izv >= 0.5 ? 'b-g4' : 'b-g2')}">ИЗВ-6 = ${w.izv.toFixed(2)}</span>
+              <span class="badge b-water" style="margin-left:4px;">${w.feed}</span>
+            </div>
+            <div class="stat-row"><span class="stat-key">pH (норма 6,5–8,5)</span><span class="stat-val">${w.pH}</span></div>
+            <div class="stat-row"><span class="stat-key">Жёсткость gH / kH</span><span class="stat-val">${w.gH} / ${w.kH} °dH</span></div>
+            <div class="stat-row"><span class="stat-key">NH₄⁺ / NH₄⁺ (tox)</span><span class="stat-val">${w.nh4} / ${w.nh4_tox.toFixed(3)} мг/л</span></div>
+            <div class="stat-row"><span class="stat-key">NO₃⁻ / NO₂⁻</span><span class="stat-val">${w.no3} / ${w.no2} мг/л</span></div>
+            <div class="stat-row"><span class="stat-key">Фосфаты PO₄³⁻</span><span class="stat-val">${w.po4} мг/л</span></div>
+            <div class="stat-row"><span class="stat-key">Железо Fe (ПДК 0,3)</span><span class="stat-val" style="color:${w.fe > 0.3 ? '#b91c1c' : '#166534'}">${w.fe} мг/л</span></div>
+            <div class="stat-row"><span class="stat-key">Медь Cu (ПДК 1,0)</span><span class="stat-val">${w.cu} мг/л</span></div>
+            <p style="font-size:12.8px; color:#991b1b; margin-top:10px;"><strong>Маркеры:</strong> ${w.alerts}</p>
+            <p style="font-size:12.8px; color:var(--text-muted); margin-top:6px;">${w.reason}</p>
+            <a href="${w.yandex}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--water);">Открыть точку на Яндекс Картах &rarr;</a>
+          `);
+        });
+        layerCollections.waters.add(wm);
+      });
+
+      // Flora biomarks
+      PROJECT_DATA.atlas.forEach(p => {
+        const col = p.status === 'invasive' ? '#be185d' : '#15803d';
+        const fm = new ym.Placemark(p.coords, {
+          balloonContentHeader: `<strong>${p.ru}</strong>`,
+          balloonContentBody: `<div style="font-size:12.5px;"><em>${p.lat}</em><br>${p.statusLabel}</div>`,
+          iconContent: '🌿'
+        }, {
+          preset: 'islands#circleIcon',
+          iconColor: col
+        });
+        fm.events.add('click', () => {
+          showSidebar(p.ru, `${p.lat} (${p.family})`, `
+            <div style="margin-bottom:10px;">
+              <span class="badge ${p.status === 'invasive' ? 'b-inv' : 'b-g1'}">${p.statusLabel}</span>
+            </div>
+            <p style="font-size:13px; margin-bottom:6px;"><strong>ЛРС:</strong> ${p.lrs}</p>
+            <p style="font-size:13px; margin-bottom:6px;"><strong>Основные БАВ:</strong> ${p.bav}</p>
+            <p style="font-size:13px; margin-bottom:6px;"><strong>Фармдействие:</strong> ${p.pharm}</p>
+            <p style="font-size:12.8px; color:var(--text-muted); margin-top:8px;"><strong>Экология:</strong> ${p.ecoRole}</p>
+          `);
+        });
+        layerCollections.flora.add(fm);
+      });
+
+      ymMap.geoObjects.add(layerCollections.routes);
+      ymMap.geoObjects.add(layerCollections.waters);
+      ymMap.geoObjects.add(layerCollections.flora);
+      ymMap.geoObjects.add(layerCollections.campuses);
     });
 
     // Layer toggle buttons
@@ -1754,10 +1751,11 @@
       btn.addEventListener('click', () => {
         const key = btn.dataset.layer;
         btn.classList.toggle('active');
+        if (!ymMap || !layerCollections[key]) return;
         if (btn.classList.contains('active')) {
-          layers[key].addTo(map);
+          ymMap.geoObjects.add(layerCollections[key]);
         } else {
-          map.removeLayer(layers[key]);
+          ymMap.geoObjects.remove(layerCollections[key]);
         }
       });
     });
