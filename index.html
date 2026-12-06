@@ -12,7 +12,7 @@
 
   <!-- Leaflet (jsDelivr CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=v855MEEiWt3JDwOvBLSu7tnx7WbiTxgtjsfKPOIBZEXqVscILJlCgQsxCJDEM1DsJv_HuFOGPqo3nWlwTXIKOx1nKUW0_JTRYRhx1EKZls8INonNWNz4b3e1bzx6Bl4oLVleOL3f2ZRpXiWC3lhuPJ8kpn90rMGT-91eBiziDvG2UXEA3pqqYge6gcX1uxHwHvLAhCUCIhiXds9wYdtbnMI1bIXDKWwbZtOQD4iQpX48xQ1aLHpMz4KNW5EcJOwjTUpqfMVLjQN7gJoGVvq1Q0QIerpA36YaAS9ucEJxjarLjfXFO0WJXMQHW_VzFUZP" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbU1UVXdObU0zTkRWbFkyWmhZVE0wTURBd05qWXhaalV5Tm1Sak9UTmlaakExWm1VME1HVmxNakF4WTJJNU9ETVNDeElIRU9uTnJwYWRHUmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=EssGras543QhFD1RY8Yfn552safqStyIs-Q5XMhJeWGja5JtG4ey8gxTBMV4ywtxvlZC8RiRs2uHhPtU6pwyGi6TtHwA09pKDYM8pVpB9eIdqgD6YjpZMjl2vUPmXS63fDs3XBofU9-MunlVAX-KmmH1m-aF9ZeeMvEetCVDZZAWkSS3kDEhOU2zDVj-e6kxSv6Xv5ExAYiE-gL5K_J7nuMGOmqPMtJHdQQ2O5LlpTJFNVYkzpiyFzNqM7uRESAMRW-8ebifEpuqUvE-zUOg6vMkbbPneN-UwzNPRcUcGocM3vpjaYGqFpLHbCNAnf55" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaFlUYzNNemcyWVdJMU1USTNORE14TURBd05qWXhaalUwWW1KbE1XVTBNVEF4TnpVeFlUWmlOVEF3T1RRd1kyVVNDeElIRU9uTnJwYWRHUmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
     :root {
@@ -745,9 +745,9 @@
             <div class="kpi-sub">10 показателей по СанПиН</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-val" id="kpiSpecies">16 видов</div>
+            <div class="kpi-val" id="kpiSpecies">19 видов</div>
             <div class="kpi-label">Фармакогностический атлас</div>
-            <div class="kpi-sub" id="kpiObsSub">21 реальная точка (Flora Incognita)</div>
+            <div class="kpi-sub" id="kpiObsSub">30 точек по 6 корпусам</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">200 листьев</div>
@@ -822,7 +822,7 @@
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Фармакогностический атлас</span>
-        <h2>Реальные находки флоры (Flora Incognita)</h2>
+        <h2>Реестр полевых находок флоры</h2>
         <p class="section-desc">
           Здесь отображаются исключительно подтверждённые полевые наблюдения с привязкой к GPS-координатам: лекарственное растительное сырьё (ЛРС), основные группы БАВ, фармакологическое действие, статус в Государственной Фармакопее РФ и экологическая роль.
         </p>
@@ -992,7 +992,16 @@
             <input id="pDate" type="date" class="form-control" />
           </div>
           <div class="form-group">
-            <label for="pScore">Уверенность Flora Incognita (%)</label>
+            <label for="pSource">Источник данных</label>
+            <select id="pSource" class="form-control">
+              <option value="Flora Incognita">Flora Incognita (полевой сбор)</option>
+              <option value="Полевой сбор листьев (ФА)">Полевой сбор листьев (ФА)</option>
+              <option value="iNaturalist (Флора России)">iNaturalist (Флора России)</option>
+              <option value="Режим разработчика">Полевой сбор команды</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pScore">Уверенность ИИ (%)</label>
             <input id="pScore" type="number" step="0.1" min="0" max="100" class="form-control" placeholder="например, 95.5" />
           </div>
           <div class="form-group">
@@ -1809,6 +1818,42 @@
       "bav": "Стероидные сапонины (по данным фитохимических обзоров)",
       "pharm": "В официальной медицине не применяется",
       "ecoRole": "Теневыносливый декоративный многолетник озеленения у м. Измайловская."
+    },
+    {
+      "id": "hedlundia-hybrida",
+      "ru": "Рябина гибридная (шведская)",
+      "lat": "Hedlundia hybrida (L.) Sennikov & Kurtto",
+      "family": "Rosaceae",
+      "status": "other",
+      "statusLabel": "Парковая / декоративная флора",
+      "lrs": "Не входит в ГФ РФ (близкородственный вид к Sorbus aucuparia)",
+      "bav": "Флавоноиды, антоцианы, каротиноиды, аскорбиновая и органические кислоты (сорбиновая, яблочная)",
+      "pharm": "В официальной фармакопее РФ не применяется; плоды богаты антиоксидантами и витамином C",
+      "ecoRole": "Устойчивая к городскому загрязнению парковая порода; зафиксирована в 55 м от пруда «Усадьба Трубецких»."
+    },
+    {
+      "id": "amelanchier-lamarckii",
+      "ru": "Ирга Ламарка",
+      "lat": "Amelanchier lamarckii F.G.Schroed.",
+      "family": "Rosaceae",
+      "status": "other",
+      "statusLabel": "Интродуцент / озеленение",
+      "lrs": "Не входит в ГФ РФ (пищевое и декоративное растение)",
+      "bav": "Антоцианы, флавоноиды (рутин), фенолкарбоновые кислоты, пектины, аскорбиновая кислота",
+      "pharm": "Официнально не применяется; плоды обладают Р-витаминной и антиоксидантной активностью",
+      "ecoRole": "Североамериканский интродуцент городского озеленения; устойчив к загазованности, привлекает птиц."
+    },
+    {
+      "id": "prunus-tomentosa",
+      "ru": "Вишня войлочная",
+      "lat": "Prunus tomentosa Thunb.",
+      "family": "Rosaceae",
+      "status": "other",
+      "statusLabel": "Декоративная / плодовая культура",
+      "lrs": "Не входит в ГФ РФ",
+      "bav": "Органические кислоты, антоцианы, флавоноиды, аскорбиновая кислота, пектины; в косточках — амигдалин",
+      "pharm": "В официальной медицине не применяется; пищевой источник полифенолов и витамина C",
+      "ecoRole": "Декоративно-плодовый кустарник городских дворов и скверов в центре Москвы."
     }
   ],
   "observations": [
@@ -2147,6 +2192,150 @@
       "source": "Flora Incognita",
       "note": "Определено в Flora Incognita (92.1%)",
       "photo": ""
+    },
+    {
+      "id": "obs-frunz-01",
+      "speciesId": "hedlundia-hybrida",
+      "campus": "Фрунзенская",
+      "coords": [
+        55.726929,
+        37.576692
+      ],
+      "date": "2025-08-27",
+      "time": "12:09:32",
+      "score": 85.9,
+      "accuracy": 42.5,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (85.9%), парк «Усадьба Трубецких» (~55 м от пруда).",
+      "photo": ""
+    },
+    {
+      "id": "obs-frunz-02",
+      "speciesId": "amelanchier-lamarckii",
+      "campus": "Фрунзенская",
+      "coords": [
+        55.722385,
+        37.586268
+      ],
+      "date": "2024-05-01",
+      "time": "11:38:18",
+      "score": 93.2,
+      "accuracy": 122.4,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (93.2%), район Хамовники (~670 м от м. Фрунзенская).",
+      "photo": ""
+    },
+    {
+      "id": "obs-frunz-03",
+      "speciesId": "amelanchier-lamarckii",
+      "campus": "Фрунзенская",
+      "coords": [
+        55.721109,
+        37.584799
+      ],
+      "date": "2024-05-01",
+      "time": "11:37:52",
+      "score": 86.8,
+      "accuracy": 110.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (86.8%), район Хамовники (~750 м от м. Фрунзенская).",
+      "photo": ""
+    },
+    {
+      "id": "obs-mayak-01",
+      "speciesId": "prunus-tomentosa",
+      "campus": "Маяковская",
+      "coords": [
+        55.762938,
+        37.584714
+      ],
+      "date": "2025-07-05",
+      "time": "10:38:56",
+      "score": 99.9,
+      "accuracy": 30.6,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (99.9%), ~480 м от Патриаршего пруда.",
+      "photo": ""
+    },
+    {
+      "id": "obs-betula-trop",
+      "speciesId": "betula-pendula",
+      "campus": "Тропарёво",
+      "coords": [
+        55.6531,
+        37.4792
+      ],
+      "date": "2026-09-21",
+      "time": "",
+      "score": null,
+      "accuracy": null,
+      "source": "Полевой сбор листьев (ФА)",
+      "note": "Зона отбора листьев Betula pendula для оценки флуктуирующей асимметрии: 5 деревьев, 50 листьев (лесопарковая зона Тропарёво).",
+      "photo": ""
+    },
+    {
+      "id": "obs-betula-mayak",
+      "speciesId": "betula-pendula",
+      "campus": "Маяковская",
+      "coords": [
+        55.7641,
+        37.5931
+      ],
+      "date": "2026-09-21",
+      "time": "",
+      "score": null,
+      "accuracy": null,
+      "source": "Полевой сбор листьев (ФА)",
+      "note": "Зона отбора листьев Betula pendula для оценки флуктуирующей асимметрии: 2 дерева, 20 листьев (район Большого Патриаршего пер.).",
+      "photo": ""
+    },
+    {
+      "id": "obs-betula-frunz",
+      "speciesId": "betula-pendula",
+      "campus": "Фрунзенская",
+      "coords": [
+        55.7332,
+        37.5758
+      ],
+      "date": "2026-09-21",
+      "time": "",
+      "score": null,
+      "accuracy": null,
+      "source": "Полевой сбор листьев (ФА)",
+      "note": "Зона отбора листьев Betula pendula для оценки флуктуирующей асимметрии: 3 дерева, 40 листьев (район ул. Плющиха / сквера Девичьего поля).",
+      "photo": ""
+    },
+    {
+      "id": "obs-betula-arbat",
+      "speciesId": "betula-pendula",
+      "campus": "Арбатская",
+      "coords": [
+        55.7549,
+        37.6012
+      ],
+      "date": "2026-09-21",
+      "time": "",
+      "score": null,
+      "accuracy": null,
+      "source": "Полевой сбор листьев (ФА)",
+      "note": "Зона отбора листьев Betula pendula для оценки флуктуирующей асимметрии: 2 дерева, 20 листьев (Никитский бульвар).",
+      "photo": ""
+    },
+    {
+      "id": "obs-betula-okhot",
+      "speciesId": "betula-pendula",
+      "campus": "Охотный Ряд",
+      "coords": [
+        55.7555,
+        37.6132
+      ],
+      "date": "2026-09-21",
+      "time": "",
+      "score": null,
+      "accuracy": null,
+      "source": "Полевой сбор листьев (ФА)",
+      "note": "Зона отбора листьев Betula pendula для оценки флуктуирующей асимметрии: 2 дерева, 20 листьев (ул. Моховая / Александровский сад).",
+      "photo": ""
     }
   ],
   "lichens": []
@@ -2423,6 +2612,7 @@
           <span class="badge ${statusBadgeClass(sp.status)}">${escapeHtml(sp.statusLabel)}</span>
           <span class="badge b-other" style="margin-left:4px;">${escapeHtml(obs.campus)}</span>
         </div>
+        <div class="stat-row"><span class="stat-key">Источник</span><span class="stat-val">${escapeHtml(obs.source || 'Полевой сбор')}</span></div>
         <div class="stat-row"><span class="stat-key">Дата находки</span><span class="stat-val">${escapeHtml(obs.date)}${obs.time ? ' (' + escapeHtml(obs.time.slice(0,5)) + ')' : ''}</span></div>
         <div class="stat-row"><span class="stat-key">Точные GPS</span><span class="stat-val">${obs.coords[0].toFixed(6)}, ${obs.coords[1].toFixed(6)}</span></div>
         ${obs.score ? `<div class="stat-row"><span class="stat-key">Уверенность Flora Incognita</span><span class="stat-val">${obs.score}%${obs.accuracy ? ' (±' + obs.accuracy + ' м)' : ''}</span></div>` : ''}
@@ -2466,7 +2656,8 @@
       document.getElementById('kpiCampuses').textContent = `${APP_DATA.campuses.length} корпусов`;
       document.getElementById('kpiWaters').textContent = `${APP_DATA.waters.length} водоёмов`;
       document.getElementById('kpiSpecies').textContent = `${APP_DATA.species.length} видов`;
-      document.getElementById('kpiObsSub').textContent = `${APP_DATA.observations.length} реальных точек (Flora Incognita)`;
+      const activeCampusesCount = new Set(APP_DATA.observations.map(o => o.campus)).size;
+      document.getElementById('kpiObsSub').textContent = `${APP_DATA.observations.length} точек на ${activeCampusesCount} площадках`;
 
       document.getElementById('cntCampuses').textContent = APP_DATA.campuses.length;
       document.getElementById('cntWaters').textContent = APP_DATA.waters.length;
@@ -2845,6 +3036,7 @@
       document.getElementById('mLon').value = lon.toFixed(6);
       populateSpeciesSelect();
       document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('pSource').value = 'Flora Incognita';
       document.getElementById('pScore').value = '';
       document.getElementById('pNote').value = '';
       document.getElementById('pPhoto').value = '';
@@ -2870,6 +3062,7 @@
       populateSpeciesSelect(obs.speciesId);
       document.getElementById('pCampus').value = obs.campus;
       document.getElementById('pDate').value = obs.date || '';
+      document.getElementById('pSource').value = obs.source || 'Flora Incognita';
       document.getElementById('pScore').value = obs.score || '';
       document.getElementById('pNote').value = obs.note || '';
       document.getElementById('pPhoto').value = '';
@@ -3007,7 +3200,7 @@
           time: '',
           score: document.getElementById('pScore').value ? parseFloat(document.getElementById('pScore').value) : null,
           accuracy: null,
-          source: 'Режим разработчика',
+          source: document.getElementById('pSource').value || 'Flora Incognita',
           note: document.getElementById('pNote').value.trim(),
           photo: photoPath
         };
