@@ -13,6 +13,8 @@
   <!-- Leaflet (jsDelivr CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Chart.js (jsDelivr CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
@@ -636,6 +638,213 @@
     }
     .map-jump-link:hover { background: var(--water-pale); }
 
+    /* Analytics & Charts Section */
+    .analytics-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .a-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .a-tab:hover { color: var(--text); background: var(--surface-soft); }
+    .a-tab.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+
+    .a-panel { display: none; }
+    .a-panel.active { display: block; }
+
+    .hypothesis-banner {
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .hypothesis-banner.confirmed {
+      background: linear-gradient(135deg, #edf7f1 0%, #f6fbf8 100%);
+      border-color: #b7dec7;
+    }
+    .hypothesis-banner.refined {
+      background: linear-gradient(135deg, #eef6fa 0%, #fffaf0 100%);
+      border-color: #c3dce8;
+    }
+    .hypothesis-banner.flora-ok {
+      background: linear-gradient(135deg, #f4effa 0%, #f1f8f4 100%);
+      border-color: #d8c7ee;
+    }
+    .hypothesis-banner.synth {
+      background: linear-gradient(135deg, #eef3ec 0%, #e8f3f8 100%);
+      border-color: #c5d9cf;
+    }
+    .hyp-title { font-size: 16px; font-weight: 800; margin-bottom: 5px; color: var(--text); }
+    .hyp-text { font-size: 13.8px; color: var(--text-muted); line-height: 1.5; }
+    .hyp-metric {
+      text-align: right;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 175px;
+    }
+    .hyp-metric-val { font-size: 26px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .hyp-metric-val.water { color: var(--water); }
+    .hyp-metric-val.kkm { color: var(--kkm); }
+    .hyp-metric-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+
+    .analytics-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .analytics-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .analytics-grid-2 .chart-card, .analytics-grid-3 .chart-card { margin-bottom: 0; }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .chart-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+    .chart-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .chart-wrap { position: relative; width: 100%; height: 310px; }
+    .chart-wrap.tall { height: 345px; }
+    .chart-foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2eae0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      background: var(--surface);
+    }
+    .data-table th {
+      background: #1f5c3a;
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 10px;
+      white-space: nowrap;
+    }
+    .data-table th.num, .data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .data-table th.ctr, .data-table td.ctr { text-align: center; }
+    .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf2eb;
+      color: var(--text);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:nth-child(even) { background: #f9fbf8; }
+    .data-table tbody tr:hover { background: var(--primary-pale); }
+    .data-table tr.summary-row td {
+      background: #e6f2eb;
+      font-weight: 800;
+      border-top: 2px solid #b7dec7;
+    }
+    .data-table tr.water-head-alt th { background: var(--water); }
+    .cell-alert { color: #b91c1c; font-weight: 800; background: #fef2f2; }
+    .cell-warn { color: #9a5b13; font-weight: 700; background: #fffbeb; }
+    .cell-good { color: #166534; font-weight: 700; background: #eef9f1; }
+    .cell-sig { color: var(--primary); font-weight: 800; }
+
+    .pdk-guide {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-top: 18px;
+      font-size: 13.2px;
+      color: var(--text);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .pdk-guide h4 { font-size: 13.5px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .pdk-guide p { color: var(--text-muted); font-size: 12.8px; }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .insight-card h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+    .insight-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13.4px; color: var(--text-muted); }
+    .insight-card li strong { color: var(--text); }
+
+    .atlas-stat-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .atlas-stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .atlas-stat-pill .num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .atlas-stat-pill .lbl { font-size: 12.5px; font-weight: 700; margin-top: 3px; }
+    .atlas-stat-pill .sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    @media (max-width: 980px) {
+      .analytics-grid-2, .analytics-grid-3, .hypothesis-banner { grid-template-columns: 1fr; }
+      .hyp-metric { text-align: left; }
+      .chart-wrap { height: 280px; }
+    }
+
     /* Methods */
     .methods-grid {
       display: grid;
@@ -861,6 +1070,7 @@
         <div class="nav-links">
           <a href="#map-section">Карта и экотропы</a>
           <a href="#atlas">Фармакогностический атлас</a>
+          <a href="#analytics">Аналитика и выводы</a>
           <a href="#methods">Методика</a>
         </div>
         <button class="dev-trigger" id="devOpenBtn" title="Вход для разработчика">🔒 Разработчик</button>
@@ -901,6 +1111,7 @@
           <div class="hero-actions">
             <a href="#map-section" class="btn btn-primary">Открыть интерактивную карту</a>
             <a href="#atlas" class="btn btn-outline">Фармакогностический атлас</a>
+            <a href="#analytics" class="btn btn-outline">Аналитика и графики</a>
             <a href="#methods" class="btn btn-outline">Методика сбора</a>
           </div>
         </div>
@@ -923,7 +1134,7 @@
           <div class="kpi-card">
             <div class="kpi-val">200 листьев</div>
             <div class="kpi-label">Полевые сборы Betula pendula</div>
-            <div class="kpi-sub">19 деревьев · раздел графиков в работе</div>
+            <div class="kpi-sub">19 деревьев · +16,6% ФА к центру (p &lt; 10⁻⁶)</div>
           </div>
         </div>
       </div>
@@ -1099,6 +1310,326 @@
     </div>
   </section>
 
+  <!-- Analytics, Charts & Statistical Conclusions Section -->
+  <section id="analytics">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Аналитика, графики и статистические выводы</span>
+        <h2>Результаты биомониторинга: воздух, вода, флора и синтез сред</h2>
+        <p class="section-desc">
+          Полный статистический разбор полевых и верифицированных данных по 6 площадкам (8 корпусам). Переключайтесь между вкладками: таблицы и диаграммы по воде и флоре рассчитываются напрямую из базы <code>data.json</code> по единой методике <strong>ИЗВ₆ с общей жёсткостью gH</strong>.
+        </p>
+      </div>
+
+      <div class="analytics-tabs" role="tablist" aria-label="Разделы аналитики">
+        <button class="a-tab active" data-atab="air">🌿 Воздух (ФА берёзы)</button>
+        <button class="a-tab" data-atab="water">💧 Вода (Гидрохимия и ИЗВ₆)</button>
+        <button class="a-tab" data-atab="flora">🌸 Флора и атлас</button>
+        <button class="a-tab" data-atab="synthesis">⚖️ Синтез и ограничения</button>
+      </div>
+
+      <!-- TAB 1: AIR (FLUCTUATING ASYMMETRY) -->
+      <div class="a-panel active" id="panel-air">
+        <div class="hypothesis-banner confirmed">
+          <div>
+            <span class="badge b-gf" style="margin-bottom:6px;">Гипотезы H₁ и H₁a подтверждены полностью</span>
+            <div class="hyp-title">Чёткий транспортный градиент: качество воздуха ухудшается от II балла в лесопарках до V балла у центральных магистралей</div>
+            <div class="hyp-text">
+              Средняя флуктуирующая асимметрия (ФА) листьев <em>Betula pendula</em> (N = 200, 19 деревьев) выросла с <strong>0,0434 ± 0,0009</strong> в экозонах до <strong>0,0506 ± 0,0010</strong> в центре (<strong>t Уэлча = 5,39</strong>, <strong>p = 2,0×10⁻⁷</strong>, <strong>d Коэна = 0,76</strong>). Межплощадочные различия высокозначимы: ANOVA <strong>F(5, 194) = 9,92</strong> (p = 1,8×10⁻⁸), Краскел–Уоллис <strong>H = 39,97</strong> (p = 1,5×10⁻⁷).
+            </div>
+          </div>
+          <div class="hyp-metric">
+            <div class="hyp-metric-val">+16,6%</div>
+            <div class="hyp-metric-sub">прирост ФА в центре<br>II → IV балл Захарова</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Урбанизационный градиент флуктуирующей асимметрии (6 площадок, N = 200)</div>
+              <div class="chart-sub">Средняя ФА по площадкам на фоне порогов 5-балльной шкалы Захарова (пунктир: II = 0,040 · III = 0,045 · IV = 0,050 · V = 0,055)</div>
+            </div>
+            <span class="badge b-gf">ANOVA p = 1,8×10⁻⁸</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartAirGradient"></canvas>
+          </div>
+          <div class="chart-foot">
+            <strong>Ключевой тренд:</strong> доля листьев с критической асимметрией (≥ 0,055) увеличивается в 13,8 раза — с <strong>4,0%</strong> в Тропарёво до <strong>55,0%</strong> на Охотном Ряду.
+          </div>
+        </div>
+
+        <div class="analytics-grid-2">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Микролокализация 19 модельных деревьев</div>
+                <div class="chart-sub">Внутриплощадочный вклад дерева η² = 14,0% (F = 2,96, p = 0,0006); в Измайлово η² = 57,8%</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartAirTrees"></canvas>
+            </div>
+            <div class="chart-foot">
+              <strong>Экранирование и опушки:</strong> в Измайлово лес чистый (Д5 = 0,0391, I балл), а опушки у дороги (Д2 = 0,0540; Д4 = 0,0526) — в IV балле. На Маяковской закрытый двор (Д2 = 0,0436) почти соответствует экозоне.
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Чувствительность 5 признаков Захарова</div>
+                <div class="chart-sub">Прирост асимметрии (%) в центре относительно лесопарковых экозон</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartAirTraits"></canvas>
+            </div>
+            <div class="chart-foot">
+              <strong>Опережающий биомаркер:</strong> Признак № 4 (расстояние между концами жилок L4/R4) вырос на <strong>+37,4%</strong> (t = 3,03, p = 0,0028) — дистальная зона листа наиболее уязвима к NO₂ и PM2.5.
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Сводная статистика по листьям Betula pendula (6 площадок и группы)</div>
+              <div class="chart-sub">Разложение общей дисперсии ФА: район 20,4% + конкретное дерево 14,0% = <strong>34,3%</strong> вклада среды (65,7% — онтогенетический шум кроны)</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="tableAirSummary"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: WATER (HYDROCHEMISTRY & IZV_6 WITH gH) -->
+      <div class="a-panel" id="panel-water">
+        <div class="hypothesis-banner refined">
+          <div>
+            <span class="badge b-water" style="margin-bottom:6px;">Гипотеза H₁ опровергнута в прямолинейном виде и уточнена</span>
+            <div class="hyp-title">Химию воды определяет проточность и источник питания, а не статус «экозона / центр»</div>
+            <div class="hyp-text">
+              По единой методике <strong>ИЗВ₆ с общей жёсткостью gH</strong> проточные реки показывают индекс <strong>1,29</strong> против <strong>0,36</strong> у стоячих прудов (в 3,6× выше), а экозоны — <strong>1,03</strong> против <strong>0,51</strong> в центре. Причина парадокса: 3 из 5 городских водоёмов подпитываются очищенной водопроводной водой (I–II класс), тогда как лесопарковые реки несут природный аллювиальный фон железа (до 10,7× ПДК) и жёсткости.
+            </div>
+          </div>
+          <div class="hyp-metric">
+            <div class="hyp-metric-val water" id="waterMetricRatio">1,29 vs 0,36</div>
+            <div class="hyp-metric-sub">ИЗВ₆: проточные vs стоячие<br>η² проточности = 48,1%</div>
+          </div>
+        </div>
+
+        <div class="analytics-grid-2">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Интегральный индекс ИЗВ₆ (версия с gH) по 8 водоёмам</div>
+                <div class="chart-sub">Рассчитывается динамически из базы data.json · пунктир — граница ИЗВ₆ = 1,0</div>
+              </div>
+              <span class="badge b-water">СанПиН 1.2.3685-21</span>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="chartWaterIzv"></canvas>
+            </div>
+            <div class="chart-foot">
+              <strong>Эталон благополучия:</strong> Пруд Тр.2 в Тропарёво (ИЗВ₆ = 0,27, I класс, естественное питание, 0 превышений). Главный драйвер превышений — железо Fe (средняя кратность <strong>2,58× ПДК</strong>).
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Ранжирование факторов (однофакторный ANOVA, η²)</div>
+                <div class="chart-sub">Доля объяснённой дисперсии η² (%) по каждому фактору отдельно (факторы частично пересекаются и не суммируются)</div>
+              </div>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="chartWaterFactors"></canvas>
+            </div>
+            <div class="chart-foot">
+              <strong>Статистически значимые эффекты (Манн–Уитни, p ≤ 0,05):</strong> Cu по Типу (η² = 68,6%, p = 0,017), kH по Типу и Питанию (p = 0,050 и 0,035), gH по Экозоне и Питанию (p = 0,036).
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Гидрохимический профиль 8 водоёмов и единый индекс ИЗВ₆ (с gH)</div>
+              <div class="chart-sub">Все значения жёсткости указаны в немецких градусах °dH (норма СанПиН 7 °Ж = 19,5 °dH)</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="tableWaterProfile"></table>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Дисперсионный анализ факторов (η² и непараметрический U-критерий Манна–Уитни)</div>
+              <div class="chart-sub">η² и групповые средние вычисляются автоматически по текущим данным водоёмов</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="tableWaterAnova"></table>
+          </div>
+
+          <div class="pdk-guide">
+            <div>
+              <h4>Что такое ПДК</h4>
+              <p>Предельно допустимая концентрация по СанПиН — максимальный уровень вещества, при котором вода безопасна для человека. ПДК задаёт единую шкалу сравнения веществ с разным масштабом опасности.</p>
+            </div>
+            <div>
+              <h4>Как считается ИЗВ₆</h4>
+              <p>Измеренную концентрацию делят на ПДК (C / ПДК) по 6 показателям — gH (19,5 °dH), NH₄⁺ (2,0), NH₄⁺ tox (0,05), NO₃⁻ (45), Fe (0,3) и Cu (1,0 мг/л) — и находят среднее арифметическое.</p>
+            </div>
+            <div>
+              <h4>Почему 6 из 10 показателей</h4>
+              <p>pH задан интервалом (6,5–8,5), у kH нет ПДК, нитриты NO₂⁻ близки к нулю (&lt; 0,06 ПДК), а фосфаты PO₄³⁻ оцениваются отдельно как индикатор цветения стоячих прудов.</p>
+            </div>
+            <div>
+              <h4>Шкала классов качества</h4>
+              <p>≤ 0,30 — I класс (очень чистая); 0,31–1,00 — II класс (чистая); 1,01–2,50 — III класс (умеренно загрязнённая); &gt; 2,50 — IV–VII классы (загрязнённая и грязная).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: FLORA & PHARMACOGNOSY -->
+      <div class="a-panel" id="panel-flora">
+        <div class="hypothesis-banner flora-ok">
+          <div>
+            <span class="badge b-kkm" style="margin-bottom:6px;">Флористический градиент подтверждён (N = 4 144 наблюдения iNaturalist)</span>
+            <div class="hyp-title">В центре Москвы видовое богатство снижается вдвое, охраняемая флора ККМ — в 8 раз, а доля инвазивных растёт до 9,8%</div>
+            <div class="hyp-text">
+              В лесопарковых экозонах (Измайлово и Тропарёво) фиксируется в среднем <strong>284,5</strong> вида (в т.ч. <strong>49,5</strong> лекарственных и <strong>20,0</strong> видов Красной книги Москвы), тогда как в центре — <strong>136,8</strong> вида (−2,1×), <strong>25,8</strong> лекарственных (−1,9×) и лишь <strong>2,5</strong> редких вида (на Охотном Ряду — <strong>0</strong>).
+            </div>
+          </div>
+          <div class="hyp-metric">
+            <div class="hyp-metric-val kkm">−8× ККМ</div>
+            <div class="hyp-metric-sub">20,0 → 2,5 редких вида<br>0 видов на Охотном Ряду</div>
+          </div>
+        </div>
+
+        <div class="atlas-stat-pill-grid" id="floraAtlasPills"></div>
+
+        <div class="analytics-grid-2">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Общее видовое богатство и лекарственная флора</div>
+                <div class="chart-sub">Полная верифицированная база iNaturalist (Research Grade, медианная точность GPS 5 м)</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartFloraRichness"></canvas>
+            </div>
+            <div class="chart-foot">
+              <strong>Фармацевтическая ценность:</strong> экозоны сохраняют 7 видов двойного статуса (ККМ + ГФ РФ / ЛРС — брусника, девясил, душица, кубышка, ландыш списка Б, первоцвет, сабельник), сбор которых в Москве запрещён.
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Контраст: охраняемые виды ККМ vs доля инвазивных (%)</div>
+                <div class="chart-sub">Сильная обратная связь редкой флоры с загрязнением воздуха (r = −0,81, p = 0,052)</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartFloraContrast"></canvas>
+            </div>
+            <div class="chart-foot">
+              <strong>Исключение Арбатской (6,3%):</strong> регулярный коммунальный уход за газонами Бульварного кольца сдерживает инвазивные сорняки, несмотря на высокий автотрафик.
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Сводная таблица флористического мониторинга по 6 площадкам</div>
+              <div class="chart-sub">Полная база iNaturalist (4 144 наблюдения / 508 видов) и геопривязанные точки на интерактивной карте (185 точек)</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="tableFloraStats"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SYNTHESIS & LIMITATIONS -->
+      <div class="a-panel" id="panel-synthesis">
+        <div class="hypothesis-banner synth">
+          <div>
+            <span class="badge b-field" style="margin-bottom:6px;">Главный интегральный вывод проекта</span>
+            <div class="hyp-title">Экологическое состояние мегаполиса нельзя оценить одним числом: воздух и вода не коррелируют (r = −0,23, p = 0,66)</div>
+            <div class="hyp-text">
+              Воздух и флора строго отражают урбанизационный и транспортный пресс, а химия воды подчиняется гидрологии и инженерной подпитке. На <strong>Охотном Ряду</strong> зафиксирован максимальный диссонанс сред (воздух V балла + водопроводная вода I класса), тогда как единственным истинным комплексным эталоном Москвы выступает <strong>Тропарёво</strong>.
+            </div>
+          </div>
+          <div class="hyp-metric">
+            <div class="hyp-metric-val">r = −0,23</div>
+            <div class="hyp-metric-sub">Воздух (ФА) vs Вода (ИЗВ₆)<br>p = 0,66 · связи нет</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Сопоставление сред: качество воздуха (ФА) против качества воды (средний ИЗВ₆ с gH)</div>
+              <div class="chart-sub">Каждая точка — исследовательская площадка; левый нижний угол соответствует наилучшему комплексному состоянию</div>
+            </div>
+            <span class="badge b-other">r Пирсона = −0,23 (p = 0,66)</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartSynthesisScatter"></canvas>
+          </div>
+          <div class="chart-foot">
+            <strong>Две разные оси:</strong> в левом нижнем углу — эталонное <strong>Тропарёво</strong>; вверху слева — «парадокс лесопарка» в <strong>Измайлово</strong> (природное железо р. Серебрянки); внизу справа — максимальный диссонанс <strong>Охотного Ряда</strong>.
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Комплексная матрица экологического состояния 6 площадок</div>
+              <div class="chart-sub">Сведение всех трёх сред (воздух, вода, флора) в единую оценку по каждой локации</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="tableSynthesisMatrix"></table>
+          </div>
+        </div>
+
+        <div class="analytics-grid-2">
+          <div class="insight-card">
+            <h3>Методические ограничения (честный аудит)</h3>
+            <ul>
+              <li><strong>Выборка деревьев (ФА):</strong> в экозонах обследовано по 5 деревьев (50 л.), в центре — по 2–3 (20–40 л.) из-за дефицита берёз, что снижает статистическую мощность попарного сравнения для Маяковской (p = 0,123; CV = 30,7%).</li>
+              <li><strong>Гидрохимия (N = 8):</strong> малая выборка, однократный осенний отбор проб без сезонной динамики, дискретная шкала капельных тестов, отсутствие замеров растворённого O₂, БПК₅ и температуры воды.</li>
+              <li><strong>Флористика:</strong> 21 из 25 собственных фото Flora Incognita собраны в Измайлово, а объём данных iNaturalist зависит от посещаемости парков — поэтому выводы опираются на относительные доли (%) и наличие/отсутствие видов ККМ.</li>
+              <li><strong>Лихеноиндикация:</strong> слой и форма ввода подготовлены в архитектуре сайта, но фактические замеры палеткой 10×10 см в данном этапе ещё не проводились.</li>
+            </ul>
+          </div>
+
+          <div class="insight-card">
+            <h3>Перспективы второго этапа мониторинга (2027)</h3>
+            <ul>
+              <li><strong>Сезонный цикл по воде:</strong> повторный отбор в весеннее половодье и летнее цветение с добавлением O₂, температуры, мутности и фотофиксации всех 8 водоёмов.</li>
+              <li><strong>Выравнивание полевых сборов:</strong> расширение числа модельных берёз в центре и досъёмка собственных полевых фото флоры в Тропарёво, на Арбатской и Охотном Ряду.</li>
+              <li><strong>Запуск лихеноиндикации:</strong> наполнение готового слоя лишайников на сайте через мобильный режим разработчика для перекрёстной проверки данных по воздуху.</li>
+              <li><strong>Учебное применение:</strong> использование интерактивной карты и атласа 101 вида в курсе фармакогнозии (распознавание ЛРС, примесей, ядовитых и краснокнижных видов).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Methodology Section -->
   <section id="methods">
     <div class="container">
@@ -1133,16 +1664,12 @@
 
         <div class="method-card">
           <h3>3. Сбор листьев Betula pendula и лихеноиндикация</h3>
-          <p>Для оценки состояния воздушной среды отобрано 200 листьев берёзы повислой с 19 деревьев на всех 6 площадках, а также предусмотрен слой для учёта проективного покрытия лишайников (палетка 10×10 см).</p>
+          <p>Для оценки состояния воздушной среды отобрано 200 листьев берёзы повислой с 19 деревьев на всех 6 площадках, а также в архитектуре сайта подготовлен слой для лихеноиндикации (палетка 10×10 см) — задел для второго этапа мониторинга (2027 г.).</p>
           <ul>
             <li>Единый формат хранения данных в <code>data.json</code>;</li>
             <li>Пополнение базы меток и фото прямо через режим разработчика.</li>
           </ul>
         </div>
-      </div>
-
-      <div class="note-box">
-        <strong>Раздел «Аналитика, графики и статистические выводы»</strong> будет добавлен на сайт следующим этапом — после совместной проверки всех графиков, расчётов и формулировок выводов.
       </div>
     </div>
   </section>
@@ -2173,6 +2700,7 @@
         <div class="stat-row"><span class="stat-key">Фосфаты PO₄³⁻</span><span class="stat-val">${w.po4} мг/л</span></div>
         <div class="stat-row"><span class="stat-key">Железо Fe (ПДК 0,3)</span><span class="stat-val" style="color:${w.fe > 0.3 ? '#b91c1c' : '#166534'}">${w.fe} мг/л</span></div>
         <div class="stat-row"><span class="stat-key">Медь Cu (ПДК 1,0)</span><span class="stat-val">${w.cu} мг/л</span></div>
+        <div class="stat-row"><span class="stat-key">Индекс ИЗВ₆ (с gH)</span><span class="stat-val" style="color:${computeIZV6(w) > 1 ? '#b91c1c' : '#166534'}">${computeIZV6(w).toFixed(2).replace('.', ',')} · ${getWaterQualityClass(computeIZV6(w)).short}</span></div>
         <p style="font-size:12.8px; color:${hasExc ? '#991b1b' : 'var(--primary)'}; margin-top:10px;">
           <strong>Статус по СанПиН:</strong> ${escapeHtml(w.alerts || computeWaterAlerts(w))}
         </p>
@@ -2415,6 +2943,7 @@
       renderMapObjects();
       renderAtlasFilters();
       renderAtlas();
+      renderAnalytics();
     }
 
     function renderKPIs() {
@@ -3383,6 +3912,992 @@
         btn.disabled = false;
         btn.textContent = 'Опубликовать на GitHub';
       }
+    });
+
+
+    // =========================================================================
+    // РАЗДЕЛ «АНАЛИТИКА, ГРАФИКИ И СТАТИСТИЧЕСКИЕ ВЫВОДЫ»
+    // =========================================================================
+    function computeIZV6(w) {
+      return (
+        (Number(w.gH) || 0) / 19.5 +
+        (Number(w.nh4) || 0) / 2.0 +
+        (Number(w.nh4_tox) || 0) / 0.05 +
+        (Number(w.no3) || 0) / 45.0 +
+        (Number(w.fe) || 0) / 0.3 +
+        (Number(w.cu) || 0) / 1.0
+      ) / 6.0;
+    }
+
+    function getWaterQualityClass(izv) {
+      if (izv <= 0.30) return { cls: 'I', label: 'I (Очень чистая)', short: 'I кл. (оч. чистая)', badge: 'b-gf' };
+      if (izv <= 1.00) return { cls: 'II', label: 'II (Чистая)', short: 'II кл. (чистая)', badge: 'b-water' };
+      if (izv <= 2.50) return { cls: 'III', label: 'III (Умеренно загр.)', short: 'III кл. (умерен. загр.)', badge: 'b-bioindicator' };
+      return { cls: 'IV', label: 'IV (Загрязнённая)', short: 'IV кл. (загрязн.)', badge: 'b-alert' };
+    }
+
+    function fmtRu(val, dec = 2) {
+      return Number(val).toFixed(dec).replace('.', ',');
+    }
+
+    function computeEtaSqPct(vals, groups) {
+      const n = vals.length;
+      if (!n) return 0;
+      const mean = vals.reduce((a, b) => a + b, 0) / n;
+      const ssTotal = vals.reduce((s, v) => s + (v - mean) ** 2, 0);
+      if (ssTotal === 0) return 0;
+      const byGroup = {};
+      vals.forEach((v, i) => {
+        const g = groups[i];
+        if (!byGroup[g]) byGroup[g] = [];
+        byGroup[g].push(v);
+      });
+      let ssBetween = 0;
+      Object.values(byGroup).forEach(arr => {
+        const gm = arr.reduce((a, b) => a + b, 0) / arr.length;
+        ssBetween += arr.length * (gm - mean) ** 2;
+      });
+      return (ssBetween / ssTotal) * 100;
+    }
+
+    function meanArr(arr) {
+      return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    }
+
+    const ANALYTICS_AIR = {
+      sites: [
+        { name: 'Тропарёво', cat: 'Экозона', trees: 5, n: 50, mean: 0.0413, median: 0.0405, sd: 0.0090, se: 0.0013, cv: 21.7, ge50: 22.0, ge55: 4.0, grade: 'II балл', t: 'Контроль', p: '—', color: '#2d7a4f' },
+        { name: 'Измайлово', cat: 'Экозона', trees: 5, n: 50, mean: 0.0454, median: 0.0446, sd: 0.0086, se: 0.0012, cv: 19.0, ge50: 34.0, ge55: 14.0, grade: 'III (гр. II/III)', t: '2,34', p: '0,021*', color: '#6b8f71' },
+        { name: 'Маяковская', cat: 'Центр', trees: 2, n: 20, mean: 0.0468, median: 0.0477, sd: 0.0144, se: 0.0032, cv: 30.7, ge50: 45.0, ge55: 30.0, grade: 'III балл', t: '1,59', p: '0,123', color: '#d69e2e' },
+        { name: 'Фрунзенская', cat: 'Центр', trees: 3, n: 40, mean: 0.0488, median: 0.0485, sd: 0.0078, se: 0.0012, cv: 16.0, ge50: 40.0, ge55: 22.5, grade: 'III балл', t: '4,26', p: '0,000052***', color: '#c87d28' },
+        { name: 'Арбатская', cat: 'Центр', trees: 2, n: 20, mean: 0.0521, median: 0.0526, sd: 0.0059, se: 0.0013, cv: 11.3, ge50: 65.0, ge55: 35.0, grade: 'IV балл', t: '5,91', p: '2,5×10⁻⁷***', color: '#c95b38' },
+        { name: 'Охотный Ряд', cat: 'Центр', trees: 2, n: 20, mean: 0.0563, median: 0.0553, sd: 0.0093, se: 0.0021, cv: 16.6, ge50: 70.0, ge55: 55.0, grade: 'V балл', t: '6,15', p: '5,6×10⁻⁷***', color: '#b91c1c' }
+      ],
+      summaryRows: [
+        { name: 'Все экозоны (Тропарёво + Измайлово)', cat: 'Экозоны', trees: 10, n: 100, mean: 0.0434, median: 0.0416, sd: 0.0090, se: 0.0009, cv: 20.8, ge50: 28.0, ge55: 9.0, grade: 'II балл', t: 'База', p: '—' },
+        { name: 'Весь центр (4 площадки)', cat: 'Центр', trees: 9, n: 100, mean: 0.0506, median: 0.0505, sd: 0.0099, se: 0.0010, cv: 19.6, ge50: 52.0, ge55: 33.0, grade: 'IV балл', t: '5,39', p: '2,0×10⁻⁷***' }
+      ],
+      trees: [
+        { siteIdx: 0, site: 'Тропарёво', code: 'Д1', fa: 0.0452, loc: 'Опушка массива у пешеходной аллеи (III балл)' },
+        { siteIdx: 0, site: 'Тропарёво', code: 'Д2', fa: 0.0377, loc: 'Глубь лесного массива — эталон (I балл)' },
+        { siteIdx: 0, site: 'Тропарёво', code: 'Д3', fa: 0.0399, loc: 'Глубь массива, закрытый полог (I балл)' },
+        { siteIdx: 0, site: 'Тропарёво', code: 'Д4', fa: 0.0419, loc: 'Береговая зона у ручья (II балл)' },
+        { siteIdx: 0, site: 'Тропарёво', code: 'Д5', fa: 0.0417, loc: 'Береговая зона р. Безымянного (II балл)' },
+        { siteIdx: 1, site: 'Измайлово', code: 'Д1', fa: 0.0401, loc: 'Глубь паркового массива (II балл)' },
+        { siteIdx: 1, site: 'Измайлово', code: 'Д2 ⚠️', fa: 0.0540, loc: 'Опушка у автодороги — локальный стресс (IV балл)' },
+        { siteIdx: 1, site: 'Измайлово', code: 'Д3', fa: 0.0412, loc: 'Глубь массива у лесной просеки (II балл)' },
+        { siteIdx: 1, site: 'Измайлово', code: 'Д4 ⚠️', fa: 0.0526, loc: 'Открытая опушка, ветровой снос (IV балл)' },
+        { siteIdx: 1, site: 'Измайлово', code: 'Д5', fa: 0.0391, loc: 'Глубь парка у истоков ручья (I балл)' },
+        { siteIdx: 2, site: 'Маяковская', code: 'Д1', fa: 0.0494, loc: 'Открытый торец здания у проезда (III/IV балл)' },
+        { siteIdx: 2, site: 'Маяковская', code: 'Д2', fa: 0.0436, loc: 'Глубокий закрытый двор, экранирование (II балл)' },
+        { siteIdx: 3, site: 'Фрунзенская', code: 'Д1', fa: 0.0472, loc: '2-я линия застройки, внутриквартально (III балл)' },
+        { siteIdx: 3, site: 'Фрунзенская', code: 'Д2', fa: 0.0505, loc: '1-я линия Комсомольского пр-та (IV балл)' },
+        { siteIdx: 3, site: 'Фрунзенская', code: 'Д3', fa: 0.0488, loc: 'Парковая зона у Малого пруда, n=20 (III балл)' },
+        { siteIdx: 4, site: 'Арбатская', code: 'Д1', fa: 0.0525, loc: 'Никитский б-р, внутренняя аллея (IV балл)' },
+        { siteIdx: 4, site: 'Арбатская', code: 'Д2', fa: 0.0517, loc: 'Никитский б-р, восточная полоса (IV балл)' },
+        { siteIdx: 5, site: 'Охотный Ряд', code: 'Д1 ⚠️', fa: 0.0594, loc: 'Театральный пр-д, 1-я линия — пик выборки (V балл)' },
+        { siteIdx: 5, site: 'Охотный Ряд', code: 'Д2', fa: 0.0533, loc: 'Сквер у Манежной пл., отступ 15 м (IV балл)' }
+      ],
+      traits: [
+        { label: 'Пр. 4: Концы жилок (L4/R4)', pct: 37.4, p: '0,0028**', sig: true },
+        { label: 'Пр. 3: Основания жилок (L3/R3)', pct: 14.6, p: '0,409', sig: false },
+        { label: 'Пр. 2: Длина 2-й жилки (L2/R2)', pct: 13.4, p: '0,229', sig: false },
+        { label: 'Пр. 1: Ширина половинки (L1/R1)', pct: 12.4, p: '0,217', sig: false },
+        { label: 'Пр. 5: Угол жилок (L5/R5)', pct: 6.4, p: '0,525', sig: false }
+      ]
+    };
+
+    const WATER_MW_PVALUES = {
+      pH:      { t: 0.870, f: 0.414, z: 0.514 },
+      gH:      { t: 0.099, f: 0.036, z: 0.036 },
+      kH:      { t: 0.050, f: 0.035, z: 0.131 },
+      nh4:     { t: 0.158, f: 0.290, z: 1.000 },
+      nh4_tox: { t: 0.058, f: 0.207, z: 0.875 },
+      no3:     { t: 0.347, f: 0.060, z: 0.754 },
+      no2:     { t: 0.875, f: 0.207, z: 0.752 },
+      po4:     { t: 1.000, f: 0.541, z: 0.541 },
+      fe:      { t: 0.067, f: 0.127, z: 0.760 },
+      cu:      { t: 0.017, f: 0.172, z: 0.495 },
+      izv6:    { t: 0.071, f: 0.071, z: 0.571 }
+    };
+
+    // Лёгкий плагин Chart.js для пунктирных линий порогов и подписей точек
+    const refLinesPlugin = {
+      id: 'refLinesPlugin',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts) return;
+        const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+        ctx.save();
+        if (opts.hLines && y) {
+          opts.hLines.forEach(line => {
+            const py = y.getPixelForValue(line.value);
+            if (py < top || py > bottom) return;
+            ctx.beginPath();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = line.color || 'rgba(82,102,90,0.45)';
+            ctx.lineWidth = line.width || 1.2;
+            ctx.moveTo(left, py);
+            ctx.lineTo(right, py);
+            ctx.stroke();
+            if (line.label) {
+              ctx.setLineDash([]);
+              ctx.fillStyle = line.labelColor || line.color || '#52665a';
+              ctx.font = '700 10.5px Inter, sans-serif';
+              ctx.textAlign = 'right';
+              ctx.fillText(line.label, right - 4, py - 4);
+            }
+          });
+        }
+        if (opts.vLines && x) {
+          opts.vLines.forEach(line => {
+            const px = x.getPixelForValue(line.value);
+            if (px < left || px > right) return;
+            ctx.beginPath();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = line.color || 'rgba(197,48,48,0.65)';
+            ctx.lineWidth = line.width || 1.4;
+            ctx.moveTo(px, top);
+            ctx.lineTo(px, bottom);
+            ctx.stroke();
+            if (line.label) {
+              ctx.setLineDash([]);
+              ctx.fillStyle = line.labelColor || line.color || '#c53030';
+              ctx.font = '700 10.5px Inter, sans-serif';
+              ctx.textAlign = 'left';
+              ctx.fillText(line.label, px + 5, top + (line.yOffset || 14));
+            }
+          });
+        }
+        if (opts.pointLabels && chart.data.datasets[0]) {
+          ctx.setLineDash([]);
+          ctx.font = '700 11px Inter, sans-serif';
+          const meta = chart.getDatasetMeta(0);
+          meta.data.forEach((pt, idx) => {
+            const raw = chart.data.datasets[0].data[idx];
+            if (!raw || !raw.label) return;
+            ctx.fillStyle = '#16241c';
+            ctx.textAlign = raw.align || 'center';
+            ctx.fillText(raw.label, pt.x + (raw.dx || 0), pt.y + (raw.dy || -10));
+          });
+        }
+        ctx.restore();
+      }
+    };
+
+    if (typeof Chart !== 'undefined') {
+      Chart.register(refLinesPlugin);
+      Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+      Chart.defaults.color = '#334139';
+    }
+
+    const chartInstances = {};
+    let activeAnalyticsTab = 'air';
+
+    function destroyChart(id) {
+      if (chartInstances[id]) {
+        chartInstances[id].destroy();
+        delete chartInstances[id];
+      }
+    }
+
+    function createChartSafe(canvasId, config) {
+      destroyChart(canvasId);
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      if (typeof Chart === 'undefined') {
+        canvas.parentElement.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">График недоступен без загрузки Chart.js (проверьте подключение к интернету). Все цифры приведены в таблицах ниже.</div>';
+        return;
+      }
+      chartInstances[canvasId] = new Chart(canvas.getContext('2d'), config);
+    }
+
+    function renderAirAnalytics() {
+      // Table
+      const tbl = document.getElementById('tableAirSummary');
+      const allRows = [...ANALYTICS_AIR.sites, ...ANALYTICS_AIR.summaryRows];
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th>Площадка / группа</th>
+            <th>Категория</th>
+            <th class="ctr">Дер. / n</th>
+            <th class="num">Средняя ФА</th>
+            <th class="num">Медиана</th>
+            <th class="num">SD / SE</th>
+            <th class="num">CV (%)</th>
+            <th class="num">≥ 0,055</th>
+            <th class="ctr">Шкала Захарова</th>
+            <th class="num">t Уэлча</th>
+            <th class="num">p-value</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${allRows.map((r, idx) => {
+            const isSum = idx >= ANALYTICS_AIR.sites.length;
+            const clsGrade = r.grade.startsWith('V') ? 'cell-alert' : (r.grade.startsWith('IV') ? 'cell-warn' : (r.grade.startsWith('II ') ? 'cell-good' : ''));
+            return `
+              <tr class="${isSum ? 'summary-row' : ''}">
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td>${escapeHtml(r.cat)}</td>
+                <td class="ctr">${r.trees} / ${r.n}</td>
+                <td class="num"><strong>${fmtRu(r.mean, 4)}</strong></td>
+                <td class="num">${fmtRu(r.median, 4)}</td>
+                <td class="num">${fmtRu(r.sd, 4)} / ${fmtRu(r.se, 4)}</td>
+                <td class="num">${fmtRu(r.cv, 1)}%</td>
+                <td class="num">${fmtRu(r.ge55, 1)}%</td>
+                <td class="ctr ${clsGrade}">${escapeHtml(r.grade)}</td>
+                <td class="num">${escapeHtml(r.t)}</td>
+                <td class="num ${String(r.p).includes('*') ? 'cell-sig' : ''}">${escapeHtml(r.p)}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      `;
+
+      // Chart 1: Air FA gradient
+      createChartSafe('chartAirGradient', {
+        type: 'bar',
+        data: {
+          labels: ANALYTICS_AIR.sites.map(s => `${s.name} (${s.cat === 'Экозона' ? 'Эко' : 'Ц.'})`),
+          datasets: [{
+            label: 'Средняя ФА',
+            data: ANALYTICS_AIR.sites.map(s => s.mean),
+            backgroundColor: ANALYTICS_AIR.sites.map(s => s.color),
+            borderColor: '#16241c',
+            borderWidth: 1,
+            borderRadius: 7,
+            barPercentage: 0.62
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const s = ANALYTICS_AIR.sites[ctx.dataIndex];
+                  return [
+                    `Средняя ФА: ${fmtRu(s.mean, 4)} ± ${fmtRu(s.se, 4)} (${s.grade})`,
+                    `Медиана: ${fmtRu(s.median, 4)} · CV = ${fmtRu(s.cv, 1)}%`,
+                    `Критических листьев (≥ 0,055): ${fmtRu(s.ge55, 1)}%`,
+                    `vs Тропарёво: t = ${s.t}, p = ${s.p}`
+                  ];
+                }
+              }
+            },
+            refLinesPlugin: {
+              hLines: [
+                { value: 0.040, label: 'II балл (0,040)', color: 'rgba(45,122,79,0.55)' },
+                { value: 0.045, label: 'III балл (0,045)', color: 'rgba(180,83,9,0.5)' },
+                { value: 0.050, label: 'IV балл (0,050)', color: 'rgba(201,91,56,0.6)' },
+                { value: 0.055, label: 'V балл (0,055)', color: 'rgba(185,28,28,0.75)' }
+              ]
+            }
+          },
+          scales: {
+            y: {
+              min: 0.035,
+              max: 0.062,
+              title: { display: true, text: 'Индекс ФА (среднее)', font: { weight: '700' } },
+              ticks: { callback: v => fmtRu(v, 3) }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Chart 2A: 19 trees scatter
+      const siteLabels = ANALYTICS_AIR.sites.map(s => s.name);
+      createChartSafe('chartAirTrees', {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Модельные деревья (19 шт.)',
+            data: ANALYTICS_AIR.trees.map(tr => ({ x: tr.fa, y: tr.siteIdx, meta: tr })),
+            pointRadius: 7,
+            pointHoverRadius: 9,
+            pointBackgroundColor: ANALYTICS_AIR.trees.map(tr =>
+              tr.fa >= 0.055 ? '#b91c1c' : (tr.fa >= 0.050 ? '#c95b38' : (tr.fa >= 0.045 ? '#d69e2e' : '#2d7a4f'))
+            ),
+            pointBorderColor: '#16241c',
+            pointBorderWidth: 1.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const t = ctx.raw.meta;
+                  return [`${t.site} ${t.code}: ФА = ${fmtRu(t.fa, 4)}`, t.loc];
+                }
+              }
+            },
+            refLinesPlugin: {
+              vLines: [
+                { value: 0.040, label: 'II', color: 'rgba(45,122,79,0.5)', yOffset: 12 },
+                { value: 0.045, label: 'III', color: 'rgba(180,83,9,0.5)', yOffset: 12 },
+                { value: 0.050, label: 'IV', color: 'rgba(201,91,56,0.6)', yOffset: 12 },
+                { value: 0.055, label: 'V балл', color: 'rgba(185,28,28,0.75)', yOffset: 12 }
+              ]
+            }
+          },
+          scales: {
+            x: {
+              min: 0.036,
+              max: 0.062,
+              title: { display: true, text: 'Средняя ФА дерева', font: { weight: '700' } },
+              ticks: { callback: v => fmtRu(v, 3) }
+            },
+            y: {
+              min: -0.6,
+              max: 5.6,
+              reverse: true,
+              ticks: {
+                stepSize: 1,
+                callback: v => siteLabels[v] || ''
+              },
+              grid: { color: 'rgba(22,36,28,0.08)' }
+            }
+          }
+        }
+      });
+
+      // Chart 2B: 5 traits sensitivity
+      createChartSafe('chartAirTraits', {
+        type: 'bar',
+        data: {
+          labels: ANALYTICS_AIR.traits.map(t => t.label),
+          datasets: [{
+            label: 'Прирост ФА в центре (%)',
+            data: ANALYTICS_AIR.traits.map(t => t.pct),
+            backgroundColor: ANALYTICS_AIR.traits.map(t => t.sig ? '#c53030' : '#7b9c87'),
+            borderColor: '#16241c',
+            borderWidth: 1,
+            borderRadius: 6,
+            barPercentage: 0.62
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const tr = ANALYTICS_AIR.traits[ctx.dataIndex];
+                  return `Прирост в центре: +${fmtRu(tr.pct, 1)}% (p = ${tr.p})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 44,
+              title: { display: true, text: 'Прирост ФА: Центр vs Экозоны (%)', font: { weight: '700' } },
+              ticks: { callback: v => `+${v}%` }
+            },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderWaterAnalytics() {
+      const waters = APP_DATA.waters.map(w => ({ ...w, izv6: computeIZV6(w) }));
+      const flowG = waters.map(w => w.flow);
+      const feedG = waters.map(w => w.feed || 'Естественное');
+      const zoneG = waters.map(w => w.zone);
+
+      const flowProt = waters.filter(w => w.flow === 'Проточный').map(w => w.izv6);
+      const flowStoy = waters.filter(w => w.flow !== 'Проточный').map(w => w.izv6);
+      document.getElementById('waterMetricRatio').textContent = `${fmtRu(meanArr(flowProt), 2)} vs ${fmtRu(meanArr(flowStoy), 2)}`;
+
+      // Compute ANOVA rows for all 10 indicators + ИЗВ_6
+      const paramMeta = [
+        { key: 'pH',      label: 'pH', dec: 2 },
+        { key: 'gH',      label: 'gH (°dH)', dec: 2 },
+        { key: 'kH',      label: 'kH (°dH)', dec: 2 },
+        { key: 'nh4',     label: 'NH₄⁺ (мг/л)', dec: 2 },
+        { key: 'nh4_tox', label: 'NH₄⁺ tox (мг/л)', dec: 3 },
+        { key: 'no3',     label: 'NO₃⁻ (мг/л)', dec: 2 },
+        { key: 'no2',     label: 'NO₂⁻ (мг/л)', dec: 2 },
+        { key: 'po4',     label: 'PO₄³⁻ (мг/л)', dec: 2 },
+        { key: 'fe',      label: 'Fe (мг/л)', dec: 2 },
+        { key: 'cu',      label: 'Cu (мг/л)', dec: 2 }
+      ];
+
+      const anovaRows = paramMeta.map(pm => {
+        const vals = waters.map(w => Number(w[pm.key]) || 0);
+        const eT = computeEtaSqPct(vals, flowG);
+        const eF = computeEtaSqPct(vals, feedG);
+        const eZ = computeEtaSqPct(vals, zoneG);
+        const mProt = meanArr(waters.filter(w => w.flow === 'Проточный').map(w => Number(w[pm.key]) || 0));
+        const mStoy = meanArr(waters.filter(w => w.flow !== 'Проточный').map(w => Number(w[pm.key]) || 0));
+        const mEco  = meanArr(waters.filter(w => w.zone === 'Экозона').map(w => Number(w[pm.key]) || 0));
+        const mCity = meanArr(waters.filter(w => w.zone !== 'Экозона').map(w => Number(w[pm.key]) || 0));
+        const pv = WATER_MW_PVALUES[pm.key] || { t: null, f: null, z: null };
+        return { ...pm, eT, eF, eZ, pT: pv.t, pF: pv.f, pZ: pv.z, mProt, mStoy, mEco, mCity };
+      });
+
+      const meanEtaT = meanArr(anovaRows.map(r => r.eT));
+      const meanEtaF = meanArr(anovaRows.map(r => r.eF));
+      const meanEtaZ = meanArr(anovaRows.map(r => r.eZ));
+
+      const izvVals = waters.map(w => w.izv6);
+      const izvRow = {
+        label: 'Интегральный индекс ИЗВ₆ (с gH)',
+        dec: 2,
+        eT: computeEtaSqPct(izvVals, flowG),
+        eF: computeEtaSqPct(izvVals, feedG),
+        eZ: computeEtaSqPct(izvVals, zoneG),
+        pT: WATER_MW_PVALUES.izv6.t,
+        pF: WATER_MW_PVALUES.izv6.f,
+        pZ: WATER_MW_PVALUES.izv6.z,
+        mProt: meanArr(flowProt),
+        mStoy: meanArr(flowStoy),
+        mEco:  meanArr(waters.filter(w => w.zone === 'Экозона').map(w => w.izv6)),
+        mCity: meanArr(waters.filter(w => w.zone !== 'Экозона').map(w => w.izv6))
+      };
+
+      // Water Profile Table (sorted by ИЗВ_6 desc)
+      const sortedW = [...waters].sort((a, b) => b.izv6 - a.izv6);
+      document.getElementById('tableWaterProfile').innerHTML = `
+        <thead>
+          <tr class="water-head-alt">
+            <th>Водоём</th>
+            <th>Зона · Тип · Питание</th>
+            <th class="num">pH</th>
+            <th class="num">gH (°dH)</th>
+            <th class="num">kH (°dH)</th>
+            <th class="num">NH₄⁺ tox</th>
+            <th class="num">NO₃⁻</th>
+            <th class="num">PO₄³⁻</th>
+            <th class="num">Fe</th>
+            <th class="num">Cu</th>
+            <th class="num">ИЗВ₆ (gH)</th>
+            <th class="ctr">Класс</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sortedW.map(w => {
+            const q = getWaterQualityClass(w.izv6);
+            const isRef = w.id === 'tr2_prud';
+            return `
+              <tr>
+                <td><strong>${escapeHtml(w.short || w.name)}</strong>${isRef ? ' <span class="badge b-gf">Эталон</span>' : ''}</td>
+                <td style="font-size:12px;color:var(--text-muted);">${w.zone === 'Экозона' ? 'Эко' : 'Центр'} · ${w.flow === 'Проточный' ? 'Прот.' : 'Стояч.'} · ${w.feed === 'Водопровод' ? 'Водопр.' : 'Ест.'}</td>
+                <td class="num ${w.pH >= 8.5 ? 'cell-warn' : ''}">${fmtRu(w.pH, 1)}</td>
+                <td class="num ${w.gH > 19.5 ? 'cell-alert' : ''}">${fmtRu(w.gH, 0)}</td>
+                <td class="num">${fmtRu(w.kH, 0)}</td>
+                <td class="num ${w.nh4_tox > 0.05 ? 'cell-alert' : ''}">${fmtRu(w.nh4_tox, 3)}</td>
+                <td class="num">${fmtRu(w.no3, 0)}</td>
+                <td class="num ${w.po4 >= 0.5 ? 'cell-warn' : ''}">${fmtRu(w.po4, 2)}</td>
+                <td class="num ${w.fe > 0.3 ? 'cell-alert' : ''}">${fmtRu(w.fe, 1)}</td>
+                <td class="num">${fmtRu(w.cu, 2)}</td>
+                <td class="num ${w.izv6 > 1 ? 'cell-alert' : (isRef ? 'cell-good' : '')}"><strong>${fmtRu(w.izv6, 2)}</strong></td>
+                <td class="ctr"><span class="badge ${q.badge}">${q.short}</span></td>
+              </tr>
+            `;
+          }).join('')}
+          <tr class="summary-row">
+            <td>Норматив СанПиН / ПДК</td>
+            <td>Режим рекреации</td>
+            <td class="num">6,5–8,5</td>
+            <td class="num">≤ 19,5</td>
+            <td class="num">—</td>
+            <td class="num">≤ 0,050</td>
+            <td class="num">≤ 45</td>
+            <td class="num">≤ 3,5*</td>
+            <td class="num">≤ 0,3</td>
+            <td class="num">≤ 1,0</td>
+            <td class="num">≤ 1,00</td>
+            <td class="ctr">I–II кл.</td>
+          </tr>
+        </tbody>
+      `;
+
+      // Water ANOVA Table
+      const fmtP = (p) => p == null ? '—' : fmtRu(p, 3);
+      document.getElementById('tableWaterAnova').innerHTML = `
+        <thead>
+          <tr class="water-head-alt">
+            <th>Показатель</th>
+            <th class="num">η² Тип (%)</th>
+            <th class="num">p (Тип)</th>
+            <th class="num">η² Питание (%)</th>
+            <th class="num">p (Питание)</th>
+            <th class="num">η² Экозона (%)</th>
+            <th class="num">p (Зона)</th>
+            <th class="num">Ср. Прот.</th>
+            <th class="num">Ср. Стояч.</th>
+            <th class="num">Ср. Эко</th>
+            <th class="num">Ср. Центр</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${anovaRows.map(r => `
+            <tr>
+              <td><strong>${r.label}</strong></td>
+              <td class="num ${r.pT <= 0.05 ? 'cell-sig' : ''}">${fmtRu(r.eT, 1)}%</td>
+              <td class="num ${r.pT <= 0.05 ? 'cell-sig' : ''}">${fmtP(r.pT)}</td>
+              <td class="num ${r.pF <= 0.05 ? 'cell-sig' : ''}">${fmtRu(r.eF, 1)}%</td>
+              <td class="num ${r.pF <= 0.05 ? 'cell-sig' : ''}">${fmtP(r.pF)}</td>
+              <td class="num ${r.pZ <= 0.05 ? 'cell-sig' : ''}">${fmtRu(r.eZ, 1)}%</td>
+              <td class="num ${r.pZ <= 0.05 ? 'cell-sig' : ''}">${fmtP(r.pZ)}</td>
+              <td class="num">${fmtRu(r.mProt, r.dec)}</td>
+              <td class="num">${fmtRu(r.mStoy, r.dec)}</td>
+              <td class="num">${fmtRu(r.mEco, r.dec)}</td>
+              <td class="num">${fmtRu(r.mCity, r.dec)}</td>
+            </tr>
+          `).join('')}
+          <tr class="summary-row">
+            <td>Среднее по 10 показателям</td>
+            <td class="num">${fmtRu(meanEtaT, 1)}%</td>
+            <td class="num">—</td>
+            <td class="num">${fmtRu(meanEtaF, 1)}%</td>
+            <td class="num">—</td>
+            <td class="num">${fmtRu(meanEtaZ, 1)}%</td>
+            <td class="num">—</td>
+            <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+          </tr>
+          <tr class="summary-row">
+            <td>${izvRow.label}</td>
+            <td class="num">${fmtRu(izvRow.eT, 1)}%</td>
+            <td class="num">${fmtP(izvRow.pT)}</td>
+            <td class="num">${fmtRu(izvRow.eF, 1)}%</td>
+            <td class="num">${fmtP(izvRow.pF)}</td>
+            <td class="num">${fmtRu(izvRow.eZ, 1)}%</td>
+            <td class="num">${fmtP(izvRow.pZ)}</td>
+            <td class="num">${fmtRu(izvRow.mProt, 2)}</td>
+            <td class="num">${fmtRu(izvRow.mStoy, 2)}</td>
+            <td class="num">${fmtRu(izvRow.mEco, 2)}</td>
+            <td class="num">${fmtRu(izvRow.mCity, 2)}</td>
+          </tr>
+        </tbody>
+      `;
+
+      // Chart 3A: Water ИЗВ_6 horizontal bar
+      createChartSafe('chartWaterIzv', {
+        type: 'bar',
+        data: {
+          labels: sortedW.map(w => `${w.short || w.name} (${w.zone === 'Экозона' ? 'Эко' : 'Ц.'})`),
+          datasets: [{
+            label: 'ИЗВ₆ (с gH)',
+            data: sortedW.map(w => Number(w.izv6.toFixed(2))),
+            backgroundColor: sortedW.map(w => {
+              if (w.flow === 'Проточный') return w.izv6 > 1.0 ? '#c53030' : '#d69e2e';
+              return w.feed === 'Водопровод' ? '#5e8fa3' : '#2d7a4f';
+            }),
+            borderColor: '#16241c',
+            borderWidth: 1,
+            borderRadius: 6,
+            barPercentage: 0.66
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const w = sortedW[ctx.dataIndex];
+                  const q = getWaterQualityClass(w.izv6);
+                  return [
+                    `ИЗВ₆ = ${fmtRu(w.izv6, 2)} · ${q.label}`,
+                    `Тип: ${w.flow} · Питание: ${w.feed}`,
+                    `Fe = ${fmtRu(w.fe, 1)} мг/л (${fmtRu(w.fe / 0.3, 1)}× ПДК) · gH = ${w.gH} °dH`
+                  ];
+                }
+              }
+            },
+            refLinesPlugin: {
+              vLines: [{ value: 1.0, label: 'Граница ИЗВ₆ = 1,0', color: '#c53030', yOffset: 16 }]
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 2.6,
+              title: { display: true, text: 'Индекс загрязнённости ИЗВ₆ (с gH)', font: { weight: '700' } },
+              ticks: { callback: v => fmtRu(v, 1) }
+            },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Chart 3B: Water factors eta^2 grouped horizontal bar
+      createChartSafe('chartWaterFactors', {
+        type: 'bar',
+        data: {
+          labels: ['Тип водоёма\n(проточность)', 'Источник питания\n(естеств. / водопр.)', 'Экостатус района\n(экозона / центр)'],
+          datasets: [
+            {
+              label: 'η² по ИЗВ₆ (%)',
+              data: [Number(izvRow.eT.toFixed(1)), Number(izvRow.eF.toFixed(1)), Number(izvRow.eZ.toFixed(1))],
+              backgroundColor: '#156585',
+              borderColor: '#16241c',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: 'Среднее η² по 10 показателям (%)',
+              data: [Number(meanEtaT.toFixed(1)), Number(meanEtaF.toFixed(1)), Number(meanEtaZ.toFixed(1))],
+              backgroundColor: '#2d7a4f',
+              borderColor: '#16241c',
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtRu(ctx.raw, 1)}%` }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 58,
+              title: { display: true, text: 'Доля объяснённой дисперсии η² (%)', font: { weight: '700' } },
+              ticks: { callback: v => `${v}%` }
+            },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderFloraAnalytics() {
+      const fs = APP_DATA.fullStats || [];
+      const medTotal = APP_DATA.species.filter(isSpeciesMedicinal).length;
+      const kkmTotal = APP_DATA.species.filter(isSpeciesRedBook).length;
+      const dualTotal = APP_DATA.species.filter(s => isSpeciesRedBook(s) && isSpeciesMedicinal(s)).length;
+      const invTotal = APP_DATA.species.filter(isSpeciesInvasive).length;
+      const bioTotal = APP_DATA.species.filter(s => s.status === 'bioindicator').length;
+
+      document.getElementById('floraAtlasPills').innerHTML = `
+        <div class="atlas-stat-pill">
+          <div class="num" style="color:var(--primary)">${APP_DATA.species.length}</div>
+          <div class="lbl">Видов в атласе</div>
+          <div class="sub">Из 508 видов полной базы iNat</div>
+        </div>
+        <div class="atlas-stat-pill">
+          <div class="num" style="color:#15803d">${medTotal}</div>
+          <div class="lbl">Лекарственных (ГФ / ЛРС)</div>
+          <div class="sub">В т.ч. ${dualTotal} двойного статуса (ККМ)</div>
+        </div>
+        <div class="atlas-stat-pill">
+          <div class="num" style="color:var(--kkm)">${kkmTotal}</div>
+          <div class="lbl">Красная книга Москвы</div>
+          <div class="sub">Включая 3 орхидеи и кувшинки</div>
+        </div>
+        <div class="atlas-stat-pill">
+          <div class="num" style="color:var(--inv)">${invTotal}</div>
+          <div class="lbl">Инвазивных видов</div>
+          <div class="sub">Аллергены и трансформеры</div>
+        </div>
+        <div class="atlas-stat-pill">
+          <div class="num" style="color:var(--bio)">${bioTotal}</div>
+          <div class="lbl">Гриб-биоиндикатор</div>
+          <div class="sub">Rhytisma acerinum (Измайлово)</div>
+        </div>
+      `;
+
+      // Table
+      document.getElementById('tableFloraStats').innerHTML = `
+        <thead>
+          <tr>
+            <th>Площадка</th>
+            <th>Зона</th>
+            <th class="num">Наблюд. iNat</th>
+            <th class="num">Всего видов</th>
+            <th class="num">Лекарств.</th>
+            <th class="num">Редкие / ККМ</th>
+            <th class="num">Инвазивные</th>
+            <th class="num">Доля инваз.</th>
+            <th class="ctr">На карте (полев. + iNat)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${fs.map(r => `
+            <tr>
+              <td><strong>${escapeHtml(r.campus)}</strong></td>
+              <td>${r.zone === 'Экозона' ? '<span class="badge b-gf">Экозона</span>' : '<span class="badge b-other">Центр</span>'}</td>
+              <td class="num">${r.fullObs.toLocaleString('ru-RU')}</td>
+              <td class="num"><strong>${r.fullSpecies}</strong></td>
+              <td class="num">${r.fullMedicinalSpecies}</td>
+              <td class="num ${r.fullRareSpecies === 0 ? 'cell-alert' : (r.fullRareSpecies >= 15 ? 'cell-good' : '')}"><strong>${r.fullRareSpecies}</strong></td>
+              <td class="num">${r.fullInvasiveSpecies}</td>
+              <td class="num ${r.fullInvasiveSharePct >= 8.5 ? 'cell-warn' : ''}"><strong>${fmtRu(r.fullInvasiveSharePct, 1)}%</strong></td>
+              <td class="ctr">${r.mapTotal} (${r.mapField} + ${r.mapInat})</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+
+      const labels = fs.map(r => `${r.campus} (${r.zone === 'Экозона' ? 'Эко' : 'Ц.'})`);
+
+      // Chart 4A: Total & Medicinal
+      createChartSafe('chartFloraRichness', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Всего видов (iNaturalist)',
+              data: fs.map(r => r.fullSpecies),
+              backgroundColor: '#2d7a4f',
+              borderColor: '#16241c',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: 'Лекарственных (ГФ РФ / ЛРС)',
+              data: fs.map(r => r.fullMedicinalSpecies),
+              backgroundColor: '#9eb86b',
+              borderColor: '#16241c',
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Число уникальных видов', font: { weight: '700' } } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Chart 4B: Rare KKM (bar) vs Invasive % (line on y1)
+      createChartSafe('chartFloraContrast', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Редкие / ККМ (видов)',
+              data: fs.map(r => r.fullRareSpecies),
+              backgroundColor: '#7e22ce',
+              borderColor: '#16241c',
+              borderWidth: 1,
+              borderRadius: 6,
+              yAxisID: 'y',
+              barPercentage: 0.56
+            },
+            {
+              type: 'line',
+              label: 'Доля инвазивных (%)',
+              data: fs.map(r => r.fullInvasiveSharePct),
+              borderColor: '#be185d',
+              backgroundColor: '#be185d',
+              borderWidth: 2.6,
+              pointRadius: 5.5,
+              pointBorderColor: '#fff',
+              pointBorderWidth: 1.5,
+              tension: 0.2,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: ctx => ctx.dataset.yAxisID === 'y1'
+                  ? `Доля инвазивных: ${fmtRu(ctx.raw, 1)}%`
+                  : `Редкие / ККМ: ${ctx.raw} видов`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 25,
+              position: 'left',
+              title: { display: true, text: 'Видов Красной книги', color: '#7e22ce', font: { weight: '700' } }
+            },
+            y1: {
+              min: 4,
+              max: 11.5,
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Доля инвазивных (%)', color: '#be185d', font: { weight: '700' } },
+              ticks: { callback: v => `${v}%` }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderSynthesisAnalytics() {
+      const waters = APP_DATA.waters.map(w => ({ ...w, izv6: computeIZV6(w) }));
+      const fsMap = Object.fromEntries((APP_DATA.fullStats || []).map(r => [r.campus, r]));
+
+      const synthesisNotes = {
+        'Тропарёво': 'Комплексный эталон: чистый воздух + чистая гидросистема естественного питания + 19 видов ККМ.',
+        'Измайлово': '«Парадокс лесопарка»: богатейшая флора (21 ККМ), пограничный воздух на опушках и высокое природное железо в р. Серебрянке.',
+        'Маяковская': 'Буферная зона: дворы экранируют деревья (Д2 = 0,0436), водопроводная подпитка Патриаршего пруда стабилизирует воду.',
+        'Фрунзенская': 'Городской контраст: автотрафик угнетает берёзы, а пруды контрастны (водопроводный Большой vs эвтрофированный Малый).',
+        'Арбатская': 'Комплексный пресс центра: выхлопы Бульварного кольца (IV балл) + загрязнённый водоток Москвы-реки (ИЗВ₆ = 1,04).',
+        'Охотный Ряд': 'Максимальный диссонанс сред: критический воздух (V балл) и 0 ККМ при искусственно чистой водопроводной воде канала Охотка.'
+      };
+
+      const synthPoints = ANALYTICS_AIR.sites.map(s => {
+        const ws = waters.filter(w => w.district === s.name);
+        const avgIzv = meanArr(ws.map(w => w.izv6));
+        const f = fsMap[s.name] || {};
+        return {
+          ...s,
+          avgIzv,
+          watersLabel: ws.map(w => w.short || w.name).join(' + '),
+          waterClass: getWaterQualityClass(avgIzv),
+          rare: f.fullRareSpecies ?? '—',
+          invPct: f.fullInvasiveSharePct ?? null,
+          summary: synthesisNotes[s.name] || ''
+        };
+      });
+
+      document.getElementById('tableSynthesisMatrix').innerHTML = `
+        <thead>
+          <tr>
+            <th>Площадка</th>
+            <th>Воздух (ФА · Захаров)</th>
+            <th>Вода (средний ИЗВ₆ с gH)</th>
+            <th>Флора (ККМ / инваз.)</th>
+            <th>Интегральный вывод по площадке</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${synthPoints.map(p => `
+            <tr>
+              <td><strong>${escapeHtml(p.name)}</strong><br><span style="font-size:11.5px;color:var(--text-muted);">${p.cat}</span></td>
+              <td><strong>${fmtRu(p.mean, 4)}</strong> · ${escapeHtml(p.grade)}</td>
+              <td><strong>${fmtRu(p.avgIzv, 2)}</strong> · <span class="badge ${p.waterClass.badge}">${p.waterClass.short}</span><br><span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(p.watersLabel)}</span></td>
+              <td><strong style="color:var(--kkm)">${p.rare}</strong> ККМ · ${p.invPct != null ? fmtRu(p.invPct, 1) + '%' : '—'} инв.</td>
+              <td style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(p.summary)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+
+      const labelOffsets = {
+        'Тропарёво':   { dx: 8,  dy: -10, align: 'left' },
+        'Измайлово':   { dx: 10, dy: 4,   align: 'left' },
+        'Маяковская':  { dx: 0,  dy: -12, align: 'center' },
+        'Фрунзенская': { dx: 0,  dy: 17,  align: 'center' },
+        'Арбатская':   { dx: 0,  dy: -12, align: 'center' },
+        'Охотный Ряд': { dx: -8, dy: -11, align: 'right' }
+      };
+
+      createChartSafe('chartSynthesisScatter', {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: '6 исследовательских площадок',
+            data: synthPoints.map(p => ({
+              x: p.mean,
+              y: Number(p.avgIzv.toFixed(2)),
+              label: p.name,
+              ...(labelOffsets[p.name] || {}),
+              meta: p
+            })),
+            pointRadius: 9,
+            pointHoverRadius: 11,
+            pointBackgroundColor: synthPoints.map(p => p.cat === 'Экозона' ? '#2d7a4f' : '#c53030'),
+            pointBorderColor: '#16241c',
+            pointBorderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const p = ctx.raw.meta;
+                  return [
+                    `${p.name} (${p.cat})`,
+                    `Воздух: ФА = ${fmtRu(p.mean, 4)} (${p.grade})`,
+                    `Вода: ИЗВ₆ = ${fmtRu(p.avgIzv, 2)} (${p.watersLabel})`,
+                    `Флора: ${p.rare} видов ККМ · ${p.invPct != null ? fmtRu(p.invPct, 1) + '%' : '—'} инвазивных`
+                  ];
+                }
+              }
+            },
+            refLinesPlugin: {
+              hLines: [{ value: 1.0, label: 'Граница загрязнения воды (ИЗВ₆ = 1,0)', color: 'rgba(21,101,133,0.55)' }],
+              vLines: [{ value: 0.050, label: 'IV балл воздуха (0,050)', color: 'rgba(197,48,48,0.55)', yOffset: 14 }],
+              pointLabels: true
+            }
+          },
+          scales: {
+            x: {
+              min: 0.039,
+              max: 0.059,
+              title: { display: true, text: 'Загрязнение воздуха: средняя ФА листьев берёзы →', font: { weight: '700' } },
+              ticks: { callback: v => fmtRu(v, 3) }
+            },
+            y: {
+              min: 0,
+              max: 2.55,
+              title: { display: true, text: 'Нагрузка на воду: средний ИЗВ₆ (с gH) →', font: { weight: '700' } },
+              ticks: { callback: v => fmtRu(v, 1) }
+            }
+          }
+        }
+      });
+    }
+
+    function renderActiveAnalyticsTab() {
+      if (!APP_DATA) return;
+      if (activeAnalyticsTab === 'air') renderAirAnalytics();
+      else if (activeAnalyticsTab === 'water') renderWaterAnalytics();
+      else if (activeAnalyticsTab === 'flora') renderFloraAnalytics();
+      else if (activeAnalyticsTab === 'synthesis') renderSynthesisAnalytics();
+    }
+
+    function renderAnalytics() {
+      renderActiveAnalyticsTab();
+    }
+
+    document.querySelectorAll('.analytics-tabs .a-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.atab;
+        if (tab === activeAnalyticsTab) return;
+        activeAnalyticsTab = tab;
+        document.querySelectorAll('.analytics-tabs .a-tab').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+        document.querySelectorAll('.a-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+        renderActiveAnalyticsTab();
+      });
     });
 
     // =========================================================================
