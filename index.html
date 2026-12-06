@@ -3,283 +3,3188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Тест карт — Патриарший пруд (Маяковская)</title>
+  <title>Биомониторинг Сеченовского Университета — Интерактивная карта и атлас</title>
 
-  <!-- Leaflet через jsDelivr (надёжный CDN) -->
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+  <!-- Leaflet (jsDelivr CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=v855MEEiWt3JDwOvBLSu7tnx7WbiTxgtjsfKPOIBZEXqVscILJlCgQsxCJDEM1DsJv_HuFOGPqo3nWlwTXIKOx1nKUW0_JTRYRhx1EKZls8INonNWNz4b3e1bzx6Bl4oLVleOL3f2ZRpXiWC3lhuPJ8kpn90rMGT-91eBiziDvG2UXEA3pqqYge6gcX1uxHwHvLAhCUCIhiXds9wYdtbnMI1bIXDKWwbZtOQD4iQpX48xQ1aLHpMz4KNW5EcJOwjTUpqfMVLjQN7gJoGVvq1Q0QIerpA36YaAS9ucEJxjarLjfXFO0WJXMQHW_VzFUZP" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbU1UVXdObU0zTkRWbFkyWmhZVE0wTURBd05qWXhaalV5Tm1Sak9UTmlaakExWm1VME1HVmxNakF4WTJJNU9ETVNDeElIRU9uTnJwYWRHUmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f6f8f5;
-      color: #16241c;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
+    :root {
+      --bg: #f6f8f5;
+      --surface: #ffffff;
+      --surface-soft: #eef3ec;
+      --border: #dce5da;
+      --text: #16241c;
+      --text-muted: #52665a;
+      --primary: #1f5c3a;
+      --primary-light: #2d7a4f;
+      --primary-pale: #e6f2eb;
+      --water: #156585;
+      --water-pale: #e4f2f7;
+      --route: #6b46c1;
+      --inv: #be185d;
+      --bio: #b45309;
+      --danger: #c53030;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 28px rgba(22, 36, 28, 0.06);
+      --shadow-sm: 0 2px 10px rgba(22, 36, 28, 0.05);
     }
 
-    .toolbar {
-      background: #ffffff;
-      border-bottom: 1px solid #dce5da;
-      padding: 12px 18px;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      z-index: 1000;
-    }
-
-    .buttons {
-      display: flex;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 8px;
     }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--water));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.15; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); }
 
-    .map-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
       font-size: 13.5px;
       font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+    .nav-links a:hover { background: var(--primary-pale); color: var(--primary); }
+
+    .dev-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .dev-trigger:hover { border-color: var(--primary); color: var(--primary); }
+    .dev-trigger.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Developer Top Bar */
+    .dev-bar {
+      display: none;
+      background: #143623;
+      color: #fff;
+      border-bottom: 2px solid #2d7a4f;
+    }
+    .dev-bar.open { display: block; }
+    .dev-bar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dev-bar-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .dev-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dev-pill.unsaved { background: #d69e2e; color: #16241c; }
+    .dev-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dev-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.10);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .map-btn:hover { border-color: #156585; color: #156585; }
-    .map-btn.active {
-      background: #156585;
-      border-color: #156585;
-      color: #ffffff;
-    }
+    .dev-btn:hover { background: rgba(255,255,255,0.2); }
+    .dev-btn.primary { background: #38a169; border-color: #38a169; }
+    .dev-btn.primary:hover { background: #2f855a; }
+    .dev-btn.picking { background: #dd6b20; border-color: #dd6b20; }
+    .dev-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .status {
+    /* Layout */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 48px 0; }
+    .section-header { margin-bottom: 22px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: var(--primary-pale);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1, h2, h3 { letter-spacing: -0.02em; }
+    h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; margin-bottom: 8px; }
+    .section-desc { color: var(--text-muted); max-width: 820px; font-size: 15px; }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at 12% 18%, rgba(31, 92, 58, 0.10), transparent 42%),
+                  radial-gradient(circle at 88% 22%, rgba(21, 101, 133, 0.11), transparent 44%),
+                  linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 50px 0 42px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero h1 { font-size: clamp(28px, 3.8vw, 42px); line-height: 1.15; font-weight: 800; margin-bottom: 14px; }
+    .hero h1 span { color: var(--primary); }
+    .hero-lead { font-size: 15.5px; color: var(--text-muted); margin-bottom: 22px; max-width: 680px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-val { font-size: 27px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 4px; }
+    .kpi-val.water { color: var(--water); }
+    .kpi-label { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Map Controls */
+    .map-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .layer-toggles, .campus-jumps, .basemap-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .basemap-switcher {
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .bm-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .bm-btn.active { background: var(--text); color: #fff; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       font-size: 13px;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: #eef3ec;
-      color: #1f5c3a;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      font-family: inherit;
     }
-    .status.err {
-      background: #fee2e2;
-      color: #991b1b;
-    }
+    .chip:hover { border-color: var(--primary); color: var(--text); }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip.active.water { background: var(--water); border-color: var(--water); }
+    .chip.active.route { background: var(--route); border-color: var(--route); }
+    .chip.active.flora { background: #2f855a; border-color: #2f855a; }
+    .chip.active.lichen { background: var(--bio); border-color: var(--bio); }
 
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .pick-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #f6ad55;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pick-banner.open { display: flex; }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1fr 375px;
+      gap: 18px;
+      align-items: stretch;
+    }
     #map {
-      flex: 1;
       width: 100%;
+      height: 590px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 1;
+    }
+    #map.picking-mode { cursor: crosshair !important; }
+    #map.picking-mode * { cursor: crosshair !important; }
+
+    .map-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      max-height: 590px;
+      overflow-y: auto;
+    }
+    .sidebar-title { font-size: 16.5px; font-weight: 800; margin-bottom: 4px; }
+    .sidebar-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .detail-box { border-top: 1px solid var(--border); padding-top: 14px; }
+
+    .sidebar-photo {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: zoom-in;
     }
 
-    /* Стиль метки водоёма (ромб с каплей) */
-    .water-pin {
-      width: 32px;
-      height: 32px;
-      background: #156585;
-      border: 3px solid #ffffff;
-      border-radius: 8px;
-      transform: rotate(45deg);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e6ede4;
+      font-size: 13px;
+      gap: 10px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-key { color: var(--text-muted); }
+    .stat-val { font-weight: 700; text-align: right; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-gf { background: #dcfce7; color: #166534; }
+    .b-official { background: var(--water-pale); color: var(--water); }
+    .b-invasive { background: #fce7f3; color: #9d174d; }
+    .b-bioindicator { background: #fef3c7; color: #92400e; }
+    .b-other { background: #edf2eb; color: #42554a; }
+    .b-water { background: var(--water-pale); color: var(--water); }
+    .b-alert { background: #fee2e2; color: #991b1b; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+    .sidebar-dev-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Atlas */
+    .atlas-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .search-input, .select-input {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .search-input { flex: 1; min-width: 240px; }
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .plant-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .plant-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .plant-photo {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .plant-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .plant-ru { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .plant-lat {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .plant-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 5px; }
+    .plant-meta strong { color: var(--text); }
+    .plant-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #edf2eb;
+    }
+    .plant-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-tag {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .map-jump-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--water);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .map-jump-link:hover { background: var(--water-pale); }
+
+    /* Methods */
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .method-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .method-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .method-card p, .method-card li { font-size: 13.5px; color: var(--text-muted); }
+    .method-card ul { padding-left: 18px; margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .note-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: var(--primary-pale);
+      border: 1px solid #c6e2d1;
+      font-size: 13.8px;
+      color: var(--text);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 26px 0;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    /* Custom Leaflet markers */
+    .custom-marker {
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    .water-pin span {
-      transform: rotate(-45deg);
-      font-size: 15px;
-      line-height: 1;
-    }
-
-    .popup-box {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      min-width: 230px;
-      line-height: 1.45;
-    }
-    .popup-title {
-      font-size: 15px;
+      border-radius: 50%;
+      color: #fff;
       font-weight: 800;
-      color: #16241c;
-      margin-bottom: 2px;
-    }
-    .popup-sub {
       font-size: 12px;
-      color: #52665a;
-      margin-bottom: 8px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
     }
-    .popup-grid {
+    .water-marker {
+      border-radius: 8px;
+      transform: rotate(45deg);
+    }
+    .water-marker span { transform: rotate(-45deg); display: block; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 28, 21, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.24);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 18px; font-weight: 800; }
+    .modal-close {
+      background: var(--surface-soft);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .form-grid {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 3px 12px;
-      font-size: 12.5px;
-      border-top: 1px solid #e6ede4;
-      padding-top: 6px;
-      margin-bottom: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
-    .popup-k { color: #52665a; }
-    .popup-v { font-weight: 700; text-align: right; }
-    .popup-link {
-      display: inline-block;
-      font-size: 12.5px;
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .form-control {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea.form-control { min-height: 68px; resize: vertical; }
+    .form-hint { font-size: 12px; color: var(--text-muted); }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .modal-tab {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
       font-weight: 700;
-      color: #156585;
-      text-decoration: none;
+      color: var(--text-muted);
+      cursor: pointer;
     }
-    .popup-link:hover { text-decoration: underline; }
+    .modal-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 3000;
+      background: #16241c;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      display: none;
+      max-width: 380px;
+    }
+    .toast.show { display: block; }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #1f5c3a; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .map-layout, .form-grid { grid-template-columns: 1fr; }
+      #map { height: 440px; }
+      .map-sidebar { max-height: none; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <div class="buttons" id="layerButtons"></div>
-    <div class="status" id="tileStatus">Загрузка карты...</div>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon">БМ</div>
+        <div>
+          <div class="brand-title">Биомониторинг Сеченовского Университета</div>
+          <div class="brand-sub">Институт фармации · Интерактивная карта и фармакогностический атлас</div>
+        </div>
+      </a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#map-section">Карта и экотропы</a>
+          <a href="#atlas">Фармакогностический атлас</a>
+          <a href="#methods">Методика</a>
+        </div>
+        <button class="dev-trigger" id="devOpenBtn" title="Вход для разработчика">🔒 Разработчик</button>
+      </div>
+    </div>
+
+    <!-- Developer Bar (visible only after login) -->
+    <div class="dev-bar" id="devBar">
+      <div class="dev-bar-inner">
+        <div class="dev-bar-info">
+          <span>🛠️ Режим разработчика</span>
+          <span class="dev-pill" id="devModeBadge">GitHub</span>
+          <span class="dev-pill" id="devChangesBadge">Изменений: 0</span>
+        </div>
+        <div class="dev-actions">
+          <button class="dev-btn" id="btnPickMode">+ Добавить метку (клик по карте)</button>
+          <button class="dev-btn primary" id="btnPublishGitHub">Опубликовать на GitHub</button>
+          <button class="dev-btn" id="btnDownloadJson">Скачать data.json</button>
+          <button class="dev-btn" id="btnDevLogout">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="top">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Проектный практикум · Институт фармации · Москва</span>
+          <h1>Сравнительный биомониторинг экосистем в зоне <span>урбанизационного градиента</span></h1>
+          <p class="hero-lead">
+            Интерактивная веб-карта и фармакогностический атлас территорий вокруг 6 учебных корпусов Сеченовского Университета: маршруты от метро, точки гидрохимического анализа водоёмов и реальные полевые находки флоры (Flora Incognita).
+          </p>
+          <div class="hero-actions">
+            <a href="#map-section" class="btn btn-primary">Открыть интерактивную карту</a>
+            <a href="#atlas" class="btn btn-outline">Фармакогностический атлас</a>
+            <a href="#methods" class="btn btn-outline">Методика сбора</a>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiCampuses">6 корпусов</div>
+            <div class="kpi-label">Градиент урбанизации</div>
+            <div class="kpi-sub">От лесопарков до центра Москвы</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val water" id="kpiWaters">8 водоёмов</div>
+            <div class="kpi-label">Гидрохимические пробы</div>
+            <div class="kpi-sub">10 показателей по СанПиН</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiSpecies">16 видов</div>
+            <div class="kpi-label">Фармакогностический атлас</div>
+            <div class="kpi-sub" id="kpiObsSub">21 реальная точка (Flora Incognita)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">200 листьев</div>
+            <div class="kpi-label">Полевые сборы Betula pendula</div>
+            <div class="kpi-sub">19 деревьев · раздел графиков в работе</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Map Section -->
+  <section id="map-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Интерактивная карта</span>
+        <h2>Корпуса, исследовательские экотропы, водоёмы и биометки флоры</h2>
+        <p class="section-desc">
+          Переключайтесь между <strong>Google Схемой</strong> и <strong>OpenStreetMap</strong> — все метки и координаты полностью идентичны. Кликайте по точкам, чтобы открыть подробную карточку справа.
+        </p>
+      </div>
+
+      <div class="map-toolbar">
+        <div class="toolbar-row">
+          <div class="layer-toggles">
+            <button class="chip active" data-layer="campuses"><span class="dot" style="background:#1f5c3a"></span> Корпуса (<span id="cntCampuses">6</span>)</button>
+            <button class="chip active water" data-layer="waters"><span class="dot" style="background:#38bdf8"></span> Водоёмы (<span id="cntWaters">8</span>)</button>
+            <button class="chip active route" data-layer="routes"><span class="dot" style="background:#c4b5fd"></span> Экотропы (<span id="cntRoutes">6</span>)</button>
+            <button class="chip active flora" data-layer="flora"><span class="dot" style="background:#86efac"></span> Флора (<span id="cntFlora">21</span>)</button>
+            <button class="chip active lichen" data-layer="lichens" id="chipLichens" style="display:none;"><span class="dot" style="background:#fcd34d"></span> Лишайники (<span id="cntLichens">0</span>)</button>
+          </div>
+          <div class="basemap-switcher" aria-label="Выбор подложки карты">
+            <button class="bm-btn active" data-basemap="google">Google Схема</button>
+            <button class="bm-btn" data-basemap="osm">OpenStreetMap</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="campus-jumps" id="campus-jumps"></div>
+        </div>
+
+        <div class="pick-banner" id="pickBanner">
+          <span>📍 Режим постановки метки: кликни в нужное место прямо на карте, чтобы подставить координаты.</span>
+          <button class="btn btn-outline btn-sm" id="btnCancelPick">Отмена</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div>
+          <div id="map"></div>
+          <div class="legend-bar">
+            <strong>Обозначения:</strong>
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span> Учебный корпус</span>
+            <span class="legend-item">◆ <strong>Синий / красный ромб</strong> — водоём (норма / превышение ПДК)</span>
+            <span class="legend-item"><span class="dot" style="background:#15803d"></span> Лекарственный / местный вид</span>
+            <span class="legend-item"><span class="dot" style="background:var(--inv)"></span> Инвазивный вид</span>
+            <span class="legend-item"><span class="dot" style="background:var(--bio)"></span> Гриб-биоиндикатор</span>
+          </div>
+        </div>
+
+        <aside class="map-sidebar" id="map-sidebar">
+          <div class="sidebar-title">Карточка объекта</div>
+          <div class="sidebar-hint">Выберите корпус, водоём, экотропу или растение на карте, чтобы увидеть точные данные измерений.</div>
+          <div class="detail-box" id="sidebar-content"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pharmacognostic Atlas Section -->
+  <section id="atlas" style="background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Фармакогностический атлас</span>
+        <h2>Реальные находки флоры (Flora Incognita)</h2>
+        <p class="section-desc">
+          Здесь отображаются исключительно подтверждённые полевые наблюдения с привязкой к GPS-координатам: лекарственное растительное сырьё (ЛРС), основные группы БАВ, фармакологическое действие, статус в Государственной Фармакопее РФ и экологическая роль.
+        </p>
+      </div>
+
+      <div class="atlas-controls">
+        <input type="text" id="atlasSearch" class="search-input" placeholder="Поиск по названию, латыни, БАВ или действию (например: флавоноиды, ГФ, Betula)..." />
+        <select id="atlasStatusFilter" class="select-input">
+          <option value="all">Все статусы</option>
+          <option value="gf">Фармакопейные (ГФ РФ)</option>
+          <option value="official">Официнальные ЛРС</option>
+          <option value="invasive">Инвазивные (Чёрная книга)</option>
+          <option value="bioindicator">Биоиндикаторы</option>
+          <option value="other">Местные и декоративные</option>
+        </select>
+        <select id="atlasCampusFilter" class="select-input">
+          <option value="all">Все площадки</option>
+        </select>
+      </div>
+
+      <div class="atlas-grid" id="atlasGrid"></div>
+    </div>
+  </section>
+
+  <!-- Methodology Section -->
+  <section id="methods">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Методика и инструменты</span>
+        <h2>Как проводился полевой сбор данных</h2>
+        <p class="section-desc">
+          Единый полевой протокол для 6 учебных локаций Сеченовского Университета.
+        </p>
+      </div>
+
+      <div class="methods-grid">
+        <div class="method-card">
+          <h3>1. Флористика и геолокация (Flora Incognita)</h3>
+          <p>Видовая идентификация деревьев, кустарников, трав и грибов-биоиндикаторов выполнялась в приложении <strong>Flora Incognita</strong> с фиксацией GPS-координат, даты и точности определения.</p>
+          <ul>
+            <li>Фильтрация находок строго по координатам исследовательских маршрутов;</li>
+            <li>Выделение инвазивных видов (Чёрная книга флоры Средней России);</li>
+            <li>Верификация ЛРС и БАВ по Государственной Фармакопее РФ.</li>
+          </ul>
+        </div>
+
+        <div class="method-card">
+          <h3>2. Экспресс-гидрохимия (8 водоёмов)</h3>
+          <p>В ближайших к корпусам прудах и реках отобраны пробы воды и измерены 10 параметров с помощью капельных тестов:</p>
+          <ul>
+            <li>Кислотность pH, общая (gH) и карбонатная (kH) жёсткость;</li>
+            <li>Азотная группа: NH₄⁺, токсичная фракция NH₄⁺ (tox), NO₃⁻, NO₂⁻;</li>
+            <li>Фосфаты PO₄³⁻ и ионы металлов (железо Fe, медь Cu) в сопоставлении с СанПиН.</li>
+          </ul>
+        </div>
+
+        <div class="method-card">
+          <h3>3. Сбор листьев Betula pendula и лихеноиндикация</h3>
+          <p>Для оценки состояния воздушной среды отобрано 200 листьев берёзы повислой с 19 деревьев на всех 6 площадках, а также предусмотрен слой для учёта проективного покрытия лишайников (палетка 10×10 см).</p>
+          <ul>
+            <li>Единый формат хранения данных в <code>data.json</code>;</li>
+            <li>Пополнение базы меток и фото прямо через режим разработчика.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Раздел «Аналитика, графики и статистические выводы»</strong> будет добавлен на сайт следующим этапом — после совместной проверки всех графиков, расчётов и формулировок выводов.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Сеченовский Университет · Институт фармации</strong> — Проектный практикум по биомониторингу</div>
+      <div>Данные загружаются из <code>data.json</code> · Google Схема &amp; OpenStreetMap</div>
+    </div>
+  </footer>
+
+  <!-- Developer Login Modal -->
+  <div class="modal-backdrop" id="devLoginModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Вход в режим разработчика</h3>
+        <button class="modal-close" data-close="devLoginModal">&times;</button>
+      </div>
+      <p class="form-hint" style="margin-bottom:14px;">
+        Токен хранится только локально в твоём браузере и нигде не прописан в коде сайта. Через него сайт сам сохраняет новые метки в <code>data.json</code> и фото в папку <code>images/</code> твоего репозитория.
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="ghOwner">Владелец GitHub</label>
+          <input id="ghOwner" class="form-control" value="hikaio00" />
+        </div>
+        <div class="form-group">
+          <label for="ghRepo">Репозиторий</label>
+          <input id="ghRepo" class="form-control" value="ecosechenov" />
+        </div>
+        <div class="form-group">
+          <label for="ghBranch">Ветка</label>
+          <input id="ghBranch" class="form-control" value="main" />
+        </div>
+        <div class="form-group">
+          <label for="ghToken">Personal Access Token</label>
+          <input id="ghToken" type="password" class="form-control" placeholder="github_pat_..." />
+        </div>
+        <div class="form-group full" style="flex-direction:row; align-items:center; gap:8px;">
+          <input type="checkbox" id="ghRemember" checked />
+          <label for="ghRemember" style="font-weight:500;">Запомнить токен только на этом устройстве</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" id="btnLocalDev">Локальный тест (без GitHub)</button>
+        <button class="btn btn-primary btn-sm" id="btnConfirmDevLogin">Войти с GitHub</button>
+      </div>
+    </div>
   </div>
 
-  <div id="map"></div>
+  <!-- Add / Edit Marker Modal -->
+  <div class="modal-backdrop" id="markerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="markerModalTitle">Добавить метку на карту</h3>
+        <button class="modal-close" data-close="markerModal">&times;</button>
+      </div>
+
+      <div class="modal-tabs" id="markerTypeTabs">
+        <button class="modal-tab active" data-type="plant">🌿 Растение / Гриб</button>
+        <button class="modal-tab" data-type="water">💧 Водоём</button>
+        <button class="modal-tab" data-type="lichen">🟡 Лишайник</button>
+      </div>
+
+      <input type="hidden" id="editItemId" value="" />
+
+      <!-- Common Coordinates -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="mLat">Широта (Latitude)</label>
+          <input id="mLat" class="form-control" type="number" step="0.000001" required />
+        </div>
+        <div class="form-group">
+          <label for="mLon">Долгота (Longitude)</label>
+          <input id="mLon" class="form-control" type="number" step="0.000001" required />
+        </div>
+      </div>
+
+      <!-- PLANT FORM -->
+      <div id="formPlant">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="pSpeciesSelect">Вид из атласа</label>
+            <select id="pSpeciesSelect" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="pCampus">Площадка (корпус)</label>
+            <select id="pCampus" class="form-control">
+              <option value="Измайлово">Измайлово</option>
+              <option value="Тропарёво">Тропарёво</option>
+              <option value="Маяковская">Маяковская</option>
+              <option value="Фрунзенская">Фрунзенская</option>
+              <option value="Арбатская">Арбатская</option>
+              <option value="Охотный Ряд">Охотный Ряд</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pDate">Дата наблюдения</label>
+            <input id="pDate" type="date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="pScore">Уверенность Flora Incognita (%)</label>
+            <input id="pScore" type="number" step="0.1" min="0" max="100" class="form-control" placeholder="например, 95.5" />
+          </div>
+          <div class="form-group">
+            <label for="pPhoto">Фотография (автосжатие)</label>
+            <input id="pPhoto" type="file" accept="image/*" class="form-control" />
+          </div>
+        </div>
+
+        <!-- New Species fields -->
+        <div id="newSpeciesFields" style="display:none; padding:12px; border-radius:12px; background:var(--bg); border:1px solid var(--border); margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800; margin-bottom:10px; color:var(--primary);">Карточка нового вида для атласа</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="spRu">Русское название *</label>
+              <input id="spRu" class="form-control" placeholder="например, Липа сердцевидная" />
+            </div>
+            <div class="form-group">
+              <label for="spLat">Латинское название *</label>
+              <input id="spLat" class="form-control" placeholder="Tilia cordata Mill." />
+            </div>
+            <div class="form-group">
+              <label for="spFamily">Семейство</label>
+              <input id="spFamily" class="form-control" placeholder="Malvaceae" />
+            </div>
+            <div class="form-group">
+              <label for="spStatus">Статус</label>
+              <select id="spStatus" class="form-control">
+                <option value="gf">ГФ РФ (Фармакопейное)</option>
+                <option value="official">Официнальное ЛРС</option>
+                <option value="invasive">Инвазивный (Чёрная книга)</option>
+                <option value="bioindicator">Биоиндикатор</option>
+                <option value="other">Местная / декоративная флора</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="spLrs">ЛРС (лекарственное сырьё)</label>
+              <input id="spLrs" class="form-control" placeholder="Цветки (Flores Tiliae) или Не входит в ГФ РФ" />
+            </div>
+            <div class="form-group full">
+              <label for="spBav">Основные БАВ</label>
+              <input id="spBav" class="form-control" placeholder="Флавоноиды, слизи, эфирное масло..." />
+            </div>
+            <div class="form-group full">
+              <label for="spPharm">Фармакологическое действие</label>
+              <input id="spPharm" class="form-control" placeholder="Потогонное, противовоспалительное..." />
+            </div>
+            <div class="form-group full">
+              <label for="spEco">Экологическая заметка</label>
+              <textarea id="spEco" class="form-control" placeholder="Особенности произрастания на маршруте..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label for="pNote">Заметка к точке</label>
+          <textarea id="pNote" class="form-control" placeholder="Например: у тропинки ближе к пруду"></textarea>
+        </div>
+      </div>
+
+      <!-- WATER FORM -->
+      <div id="formWater" style="display:none;">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="wName">Название водоёма *</label>
+            <input id="wName" class="form-control" placeholder="Например: Патриарший пруд" />
+          </div>
+          <div class="form-group">
+            <label for="wDistrict">Корпус / район</label>
+            <select id="wDistrict" class="form-control">
+              <option value="Измайлово">Измайлово</option>
+              <option value="Тропарёво">Тропарёво</option>
+              <option value="Маяковская">Маяковская</option>
+              <option value="Фрунзенская">Фрунзенская</option>
+              <option value="Арбатская">Арбатская</option>
+              <option value="Охотный Ряд">Охотный Ряд</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="wFlow">Тип водоёма</label>
+            <select id="wFlow" class="form-control">
+              <option value="Стоячий">Стоячий</option>
+              <option value="Проточный">Проточный</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="wPH">pH</label><input id="wPH" type="number" step="0.1" class="form-control" /></div>
+          <div class="form-group"><label for="wGH">gH (°dH)</label><input id="wGH" type="number" step="0.1" class="form-control" /></div>
+          <div class="form-group"><label for="wKH">kH (°dH)</label><input id="wKH" type="number" step="0.1" class="form-control" /></div>
+          <div class="form-group"><label for="wNH4">NH₄⁺ (мг/л)</label><input id="wNH4" type="number" step="0.01" class="form-control" /></div>
+          <div class="form-group"><label for="wNH4Tox">NH₄⁺ tox (мг/л)</label><input id="wNH4Tox" type="number" step="0.001" class="form-control" /></div>
+          <div class="form-group"><label for="wNO3">NO₃⁻ (мг/л)</label><input id="wNO3" type="number" step="0.1" class="form-control" /></div>
+          <div class="form-group"><label for="wNO2">NO₂⁻ (мг/л)</label><input id="wNO2" type="number" step="0.01" class="form-control" /></div>
+          <div class="form-group"><label for="wPO4">PO₄³⁻ (мг/л)</label><input id="wPO4" type="number" step="0.01" class="form-control" /></div>
+          <div class="form-group"><label for="wFe">Fe (мг/л)</label><input id="wFe" type="number" step="0.01" class="form-control" /></div>
+          <div class="form-group"><label for="wCu">Cu (мг/л)</label><input id="wCu" type="number" step="0.01" class="form-control" /></div>
+          <div class="form-group full">
+            <label for="wYandex">Ссылка на Яндекс Карты (необязательно)</label>
+            <input id="wYandex" class="form-control" placeholder="https://yandex.ru/maps/..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- LICHEN FORM -->
+      <div id="formLichen" style="display:none;">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="lName">Вид / морфотип лишайника *</label>
+            <input id="lName" class="form-control" placeholder="Например: Ксантория настенная (листоватый)" />
+          </div>
+          <div class="form-group">
+            <label for="lCampus">Площадка (корпус)</label>
+            <select id="lCampus" class="form-control">
+              <option value="Измайлово">Измайлово</option>
+              <option value="Тропарёво">Тропарёво</option>
+              <option value="Маяковская">Маяковская</option>
+              <option value="Фрунзенская">Фрунзенская</option>
+              <option value="Арбатская">Арбатская</option>
+              <option value="Охотный Ряд">Охотный Ряд</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lCover">Проективное покрытие (% по палетке 10×10)</label>
+            <input id="lCover" type="number" min="0" max="100" step="1" class="form-control" placeholder="например, 25" />
+          </div>
+          <div class="form-group">
+            <label for="lSubstrate">Субстрат (дерево / сторона света)</label>
+            <input id="lSubstrate" class="form-control" placeholder="Берёза, северная сторона, h = 1,3 м" />
+          </div>
+          <div class="form-group">
+            <label for="lPhoto">Фотография палетки</label>
+            <input id="lPhoto" type="file" accept="image/*" class="form-control" />
+          </div>
+          <div class="form-group full">
+            <label for="lNote">Заметка</label>
+            <textarea id="lNote" class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" data-close="markerModal">Отмена</button>
+        <button class="btn btn-primary btn-sm" id="btnSaveMarker">Сохранить метку</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    // Точные координаты Патриаршего пруда из таблицы «Химия воды»
-    const PATRIKI_COORDS = [55.763868, 37.592168];
+    // =========================================================================
+    // ВСТРОЕННЫЙ РЕЗЕРВ ДАННЫХ (если открыть index.html локально без сервера)
+    // На GitHub Pages сайт всегда загружает актуальный data.json из репозитория.
+    // =========================================================================
+    const DEFAULT_DATA = {
+  "meta": {
+    "projectTitle": "Сравнительный биомониторинг экосистем в зонах урбанизационного градиента учебных корпусов Сеченовского Университета",
+    "updatedAt": "2026-12-06",
+    "version": "1.0"
+  },
+  "campuses": [
+    {
+      "id": "troparovo",
+      "name": "Тропарёво",
+      "address": "пр-кт Вернадского, д. 96, к. 1",
+      "zone": "Экозона",
+      "zoneType": "eco",
+      "biotope": "Лесопарковая зона ЮЗАО",
+      "coords": [
+        55.6539,
+        37.4822
+      ],
+      "metroName": "м. Тропарёво",
+      "routeCoords": [
+        [
+          55.6458,
+          37.4725
+        ],
+        [
+          55.6498,
+          37.473
+        ],
+        [
+          55.6541,
+          37.4728
+        ],
+        [
+          55.6539,
+          37.4822
+        ]
+      ],
+      "routeDesc": "Ориентировочный маршрут от м. Тропарёво через Тропарёвский пруд к учебному корпусу (~1,4 км).",
+      "leavesCollected": 50,
+      "treesCount": 5,
+      "note": "Собрано 50 листьев берёзы (5 деревьев) и 2 пробы воды (Тр.1 и Тр.2)."
+    },
+    {
+      "id": "izmailovo",
+      "name": "Измайлово",
+      "address": "ул. 5-я Парковая, д. 21, стр. 1 / Измайловский б-р, д. 8",
+      "zone": "Экозона",
+      "zoneType": "eco",
+      "biotope": "Измайловский лесопарк и пойма р. Серебрянки (ВАО)",
+      "coords": [
+        55.7924,
+        37.7985
+      ],
+      "metroName": "м. Измайловская",
+      "routeCoords": [
+        [
+          55.787317,
+          37.773795
+        ],
+        [
+          55.787395,
+          37.77393
+        ],
+        [
+          55.787435,
+          37.774536
+        ],
+        [
+          55.787393,
+          37.774411
+        ],
+        [
+          55.787468,
+          37.774707
+        ],
+        [
+          55.787458,
+          37.774828
+        ],
+        [
+          55.787477,
+          37.774935
+        ],
+        [
+          55.787558,
+          37.776365
+        ],
+        [
+          55.787565,
+          37.777016
+        ],
+        [
+          55.787537,
+          37.777153
+        ],
+        [
+          55.787614,
+          37.780019
+        ],
+        [
+          55.787619,
+          37.780595
+        ],
+        [
+          55.787647,
+          37.781708
+        ],
+        [
+          55.787595,
+          37.782489
+        ],
+        [
+          55.7878,
+          37.7815
+        ],
+        [
+          55.7924,
+          37.7985
+        ]
+      ],
+      "routeDesc": "Реальный GPS-трек от берега р. Серебрянки через Измайловский парк к м. Измайловская и корпусам (21.09.2026, 21 точка флоры).",
+      "leavesCollected": 50,
+      "treesCount": 5,
+      "note": "Собрано 50 листьев берёзы (5 деревьев), проба воды (р. Серебрянка) и 21 реальная точка флоры в Flora Incognita."
+    },
+    {
+      "id": "mayakovskaya",
+      "name": "Маяковская",
+      "address": "Большой Патриарший пер., д. 3, стр. 1",
+      "zone": "Городская застройка",
+      "zoneType": "city",
+      "biotope": "Исторический центр / Патриарший пруд",
+      "coords": [
+        55.7644,
+        37.5939
+      ],
+      "metroName": "м. Маяковская",
+      "routeCoords": [
+        [
+          55.7698,
+          37.5958
+        ],
+        [
+          55.7668,
+          37.5935
+        ],
+        [
+          55.7639,
+          37.5922
+        ],
+        [
+          55.7644,
+          37.5939
+        ]
+      ],
+      "routeDesc": "Маршрут от м. Маяковская через сквер у Патриаршего пруда в Большой Патриарший переулок (~0,9 км).",
+      "leavesCollected": 20,
+      "treesCount": 2,
+      "note": "Собрано 20 листьев берёзы (2 дерева) и проба воды в Патриаршем пруду."
+    },
+    {
+      "id": "frunzenskaya",
+      "name": "Фрунзенская",
+      "address": "ул. Плющиха, д. 57",
+      "zone": "Городская застройка",
+      "zoneType": "city",
+      "biotope": "Хамовники / парк «Усадьба Трубецких»",
+      "coords": [
+        55.7351,
+        37.5754
+      ],
+      "metroName": "м. Фрунзенская",
+      "routeCoords": [
+        [
+          55.7274,
+          37.5803
+        ],
+        [
+          55.7273,
+          37.5773
+        ],
+        [
+          55.7318,
+          37.5762
+        ],
+        [
+          55.7351,
+          37.5754
+        ]
+      ],
+      "routeDesc": "Маршрут от м. Фрунзенская через парк «Усадьба Трубецких» и сквер Девичьего поля к ул. Плющиха (~1,2 км).",
+      "leavesCollected": 40,
+      "treesCount": 3,
+      "note": "Собрано 40 листьев берёзы (3 дерева) и 2 пробы воды (пруд «Усадьба Трубецких» и Большой Новодевичий пруд)."
+    },
+    {
+      "id": "arbatskaya",
+      "name": "Арбатская",
+      "address": "Никитский б-р, д. 13, стр. 1",
+      "zone": "Городская застройка",
+      "zoneType": "city",
+      "biotope": "Бульварное кольцо и Пречистенская набережная",
+      "coords": [
+        55.7555,
+        37.6008
+      ],
+      "metroName": "м. Арбатская",
+      "routeCoords": [
+        [
+          55.7523,
+          37.6015
+        ],
+        [
+          55.7555,
+          37.6008
+        ],
+        [
+          55.7495,
+          37.6035
+        ],
+        [
+          55.7435,
+          37.6085
+        ]
+      ],
+      "routeDesc": "Маршрут от м. Арбатская по Никитскому и Гоголевскому бульварам к Пречистенской наб. (~1,8 км).",
+      "leavesCollected": 20,
+      "treesCount": 2,
+      "note": "Собрано 20 листьев берёзы (2 дерева) и проба воды в Москве-реке у Пречистенской набережной."
+    },
+    {
+      "id": "okhotny",
+      "name": "Охотный Ряд",
+      "address": "ул. Моховая, д. 11, стр. 4 и стр. 10",
+      "zone": "Городская застройка",
+      "zoneType": "city",
+      "biotope": "Центральная магистраль (ЦАО) / Александровский сад",
+      "coords": [
+        55.7557,
+        37.6119
+      ],
+      "metroName": "м. Охотный Ряд",
+      "routeCoords": [
+        [
+          55.7572,
+          37.6156
+        ],
+        [
+          55.7554,
+          37.6152
+        ],
+        [
+          55.7557,
+          37.6119
+        ]
+      ],
+      "routeDesc": "Маршрут от м. Охотный Ряд через Манежную площадь к ул. Моховой (~0,6 км).",
+      "leavesCollected": 20,
+      "treesCount": 2,
+      "note": "Собрано 20 листьев берёзы (2 дерева) и проба воды в канале у Манежной площади."
+    }
+  ],
+  "waters": [
+    {
+      "id": "serebryanka",
+      "name": "р. Серебрянка",
+      "short": "Серебрянка",
+      "district": "Измайлово",
+      "zone": "Экозона",
+      "flow": "Проточный",
+      "feed": "Естественное",
+      "coords": [
+        55.787317,
+        37.773795
+      ],
+      "yandex": "https://yandex.com/maps/213/moscow/?ll=37.773927%2C55.787331&mode=whatshere&whatshere%5Bpoint%5D=37.773795%2C55.787317&whatshere%5Bzoom%5D=20.6&z=20.6",
+      "pH": 8.0,
+      "gH": 21.0,
+      "kH": 15.0,
+      "nh4": 1.0,
+      "nh4_tox": 0.054,
+      "no3": 10.0,
+      "no2": 0.1,
+      "po4": 0.3,
+      "fe": 3.2,
+      "cu": 0.1,
+      "alerts": "Fe (3.2 > 0,3 мг/л); NH₄⁺ tox (0.054 > 0,05 мг/л); gH (21 > 19,5 °dH)",
+      "photo": ""
+    },
+    {
+      "id": "okhotka",
+      "name": "Охотка (канал у Манежной)",
+      "short": "Охотка",
+      "district": "Охотный Ряд",
+      "zone": "Городская застройка",
+      "flow": "Стоячий",
+      "feed": "Водопровод",
+      "coords": [
+        55.755435,
+        37.615232
+      ],
+      "yandex": "https://yandex.ru/maps?whatshere%5Bpoint%5D=37.61523210937179%2C55.75543522746178&whatshere%5Bzoom%5D=21.0&ll=37.61520763063691%2C55.75544934979855&z=21.0&si=nqxtj2vyy1craef51jne6d4118",
+      "pH": 8.5,
+      "gH": 12.0,
+      "kH": 4.0,
+      "nh4": 0.0,
+      "nh4_tox": 0.0,
+      "no3": 5.0,
+      "no2": 0.1,
+      "po4": 0.0,
+      "fe": 0.2,
+      "cu": 0.0,
+      "alerts": "pH = 8,5 (верхняя граница СанПиН)",
+      "photo": ""
+    },
+    {
+      "id": "patriki",
+      "name": "Патриарший пруд",
+      "short": "Патрики",
+      "district": "Маяковская",
+      "zone": "Городская застройка",
+      "flow": "Стоячий",
+      "feed": "Водопровод",
+      "coords": [
+        55.763868,
+        37.592168
+      ],
+      "yandex": "https://yandex.ru/maps/213/moscow/?ll=37.592181%2C55.763863&mode=whatshere&whatshere%5Bpoint%5D=37.592163%2C55.763285&whatshere%5Bzoom%5D=18.78&z=18.64",
+      "pH": 7.5,
+      "gH": 10.0,
+      "kH": 4.0,
+      "nh4": 1.0,
+      "nh4_tox": 0.018,
+      "no3": 0.0,
+      "no2": 0.0,
+      "po4": 0.0,
+      "fe": 0.3,
+      "cu": 0.0,
+      "alerts": "Превышений ПДК СанПиН не выявлено",
+      "photo": ""
+    },
+    {
+      "id": "trubetskie",
+      "name": "Пруд «Усадьба Трубецких»",
+      "short": "Мал. пруд Фрунз",
+      "district": "Фрунзенская",
+      "zone": "Городская застройка",
+      "flow": "Стоячий",
+      "feed": "Естественное",
+      "coords": [
+        55.727278,
+        37.577323
+      ],
+      "yandex": "https://yandex.ru/maps/213/moscow/?ll=37.579010%2C55.728975&mode=whatshere&whatshere%5Bpoint%5D=37.577323%2C55.727278&whatshere%5Bzoom%5D=21&z=15.84",
+      "pH": 7.5,
+      "gH": 13.0,
+      "kH": 6.0,
+      "nh4": 1.0,
+      "nh4_tox": 0.018,
+      "no3": 10.0,
+      "no2": 0.2,
+      "po4": 1.0,
+      "fe": 0.7,
+      "cu": 0.0,
+      "alerts": "Fe (0.7 > 0,3 мг/л); PO₄³⁻ повышен (1 мг/л)",
+      "photo": ""
+    },
+    {
+      "id": "novodevichy",
+      "name": "Большой Новодевичий пруд",
+      "short": "Бол. пруд Спортив",
+      "district": "Фрунзенская",
+      "zone": "Городская застройка",
+      "flow": "Стоячий",
+      "feed": "Водопровод",
+      "coords": [
+        55.727496,
+        37.556968
+      ],
+      "yandex": "https://yandex.ru/maps/213/moscow/?ll=37.557411%2C55.728509&mode=whatshere&whatshere%5Bpoint%5D=37.556968%2C55.727496&whatshere%5Bzoom%5D=16.72&z=16.72",
+      "pH": 8.0,
+      "gH": 11.0,
+      "kH": 5.0,
+      "nh4": 0.0,
+      "nh4_tox": 0.0,
+      "no3": 5.0,
+      "no2": 0.0,
+      "po4": 0.5,
+      "fe": 0.2,
+      "cu": 0.0,
+      "alerts": "PO₄³⁻ повышен (0.5 мг/л)",
+      "photo": ""
+    },
+    {
+      "id": "prechistenka",
+      "name": "Москва-река (Пречистенская наб.)",
+      "short": "Пречистенка",
+      "district": "Арбатская",
+      "zone": "Городская застройка",
+      "flow": "Проточный",
+      "feed": "Естественное",
+      "coords": [
+        55.743504,
+        37.608526
+      ],
+      "yandex": "https://yandex.ru/maps/213/moscow/?ll=37.608897%2C55.743142&mode=whatshere&whatshere%5Bpoint%5D=37.608526%2C55.743504&whatshere%5Bzoom%5D=17&z=17.89",
+      "pH": 8.0,
+      "gH": 13.0,
+      "kH": 13.0,
+      "nh4": 1.0,
+      "nh4_tox": 0.054,
+      "no3": 20.0,
+      "no2": 0.2,
+      "po4": 0.35,
+      "fe": 1.0,
+      "cu": 0.2,
+      "alerts": "Fe (1.0 > 0,3 мг/л); NH₄⁺ tox (0.054 > 0,05 мг/л)",
+      "photo": ""
+    },
+    {
+      "id": "tr1_bezymyanny",
+      "name": "Тр.1 — р. Безымянный (Тропарёво)",
+      "short": "Тр.1 (Безымянный)",
+      "district": "Тропарёво",
+      "zone": "Экозона",
+      "flow": "Проточный",
+      "feed": "Естественное",
+      "coords": [
+        55.647193,
+        37.455574
+      ],
+      "yandex": "https://yandex.ru/maps/213/moscow/?ll=37.457706%2C55.647772&mode=whatshere&whatshere%5Bpoint%5D=37.455574%2C55.647193&whatshere%5Bzoom%5D=17.92&z=17.92",
+      "pH": 7.5,
+      "gH": 18.0,
+      "kH": 9.0,
+      "nh4": 1.0,
+      "nh4_tox": 0.018,
+      "no3": 5.0,
+      "no2": 0.0,
+      "po4": 0.0,
+      "fe": 0.4,
+      "cu": 0.05,
+      "alerts": "Fe (0.4 > 0,3 мг/л)",
+      "photo": ""
+    },
+    {
+      "id": "tr2_prud",
+      "name": "Тр.2 — Пруд в Тропарёво",
+      "short": "Тр.2 (Пруд)",
+      "district": "Тропарёво",
+      "zone": "Экозона",
+      "flow": "Стоячий",
+      "feed": "Естественное",
+      "coords": [
+        55.654126,
+        37.472774
+      ],
+      "yandex": "https://yandex.ru/maps/213/moscow/?ll=37.474162%2C55.653804&mode=whatshere&whatshere%5Bpoint%5D=37.472774%2C55.654126&whatshere%5Bzoom%5D=16.36&z=16.36",
+      "pH": 7.5,
+      "gH": 14.0,
+      "kH": 9.0,
+      "nh4": 0.0,
+      "nh4_tox": 0.0,
+      "no3": 10.0,
+      "no2": 0.1,
+      "po4": 0.2,
+      "fe": 0.2,
+      "cu": 0.0,
+      "alerts": "Превышений ПДК СанПиН не выявлено",
+      "photo": ""
+    }
+  ],
+  "species": [
+    {
+      "id": "betula-pendula",
+      "ru": "Берёза повислая",
+      "lat": "Betula pendula Roth.",
+      "family": "Betulaceae",
+      "status": "gf",
+      "statusLabel": "ГФ РФ (Фармакопейное)",
+      "lrs": "Почки (Gemmae Betulae), листья (Folia Betulae)",
+      "bav": "Эфирное масло, флавоноиды (гиперозид), сапонины, дубильные вещества, аскорбиновая кислота",
+      "pharm": "Диуретическое, желчегонное, антисептическое, противовоспалительное",
+      "ecoRole": "Ключевой вид-биоиндикатор проекта (отбор листьев для оценки флуктуирующей асимметрии)."
+    },
+    {
+      "id": "sorbus-aucuparia",
+      "ru": "Рябина обыкновенная",
+      "lat": "Sorbus aucuparia L.",
+      "family": "Rosaceae",
+      "status": "gf",
+      "statusLabel": "ГФ РФ (Фармакопейное)",
+      "lrs": "Плоды (Fructus Sorbi)",
+      "bav": "Каротиноиды, аскорбиновая кислота, флавоноиды, органические кислоты (сорбиновая, парасорбиновая)",
+      "pharm": "Поливитаминное, антиоксидантное, лёгкое желчегонное и диуретическое",
+      "ecoRole": "Умеренно газоустойчивая парковая порода; важный кормовой вид городской орнитофауны."
+    },
+    {
+      "id": "sambucus-nigra",
+      "ru": "Бузина чёрная",
+      "lat": "Sambucus nigra L.",
+      "family": "Viburnaceae",
+      "status": "gf",
+      "statusLabel": "ГФ РФ (Фармакопейное)",
+      "lrs": "Цветки (Flores Sambuci)",
+      "bav": "Флавоноиды (рутин, изокверцитрин), эфирное масло, фенолкарбоновые кислоты, тритерпеноиды; в незрелых плодах и листьях — цианогенный гликозид самбунигрин",
+      "pharm": "Потогонное, жаропонижающее, противовоспалительное, мягкое диуретическое",
+      "ecoRole": "Теневыносливый кустарник пойменных и парковых участков с богатыми почвами."
+    },
+    {
+      "id": "urtica-dioica",
+      "ru": "Крапива двудомная",
+      "lat": "Urtica dioica L.",
+      "family": "Urticaceae",
+      "status": "gf",
+      "statusLabel": "ГФ РФ (Фармакопейное)",
+      "lrs": "Листья (Folia Urticae)",
+      "bav": "Витамин K₁, аскорбиновая кислота, каротиноиды, хлорофилл, органические кислоты, дубильные вещества",
+      "pharm": "Гемостатическое, поливитаминное, желчегонное, стимулирующее эритропоэз",
+      "ecoRole": "Нитрофильный индикатор: активно разрастается на увлажнённых почвах, богатых соединениями азота."
+    },
+    {
+      "id": "salix-triandra",
+      "ru": "Ива трёхтычинковая",
+      "lat": "Salix triandra L.",
+      "family": "Salicaceae",
+      "status": "official",
+      "statusLabel": "Официнальное ЛРС",
+      "lrs": "Кора ивы (Cortex Salicis)",
+      "bav": "Фенольные гликозиды (салицин и его производные), дубильные вещества, флавоноиды",
+      "pharm": "Жаропонижающее, противовоспалительное, анальгезирующее, вяжущее",
+      "ecoRole": "Влаголюбивый прибрежный вид поймы р. Серебрянки, укрепляющий береговую линию."
+    },
+    {
+      "id": "acer-negundo",
+      "ru": "Клён ясенелистный",
+      "lat": "Acer negundo L.",
+      "family": "Sapindaceae",
+      "status": "invasive",
+      "statusLabel": "Инвазивный (Чёрная книга)",
+      "lrs": "Не применяется как ЛРС (объект экологического контроля)",
+      "bav": "Сильные весенние поллинозные аллергены в пыльце мужских экземпляров",
+      "pharm": "Клинически значим в аллергологии как источник сезонного поллиноза",
+      "ecoRole": "Агрессивный североамериканский интродуцент, активно вытесняющий местную флору вдоль берегов р. Серебрянки (4 находки на маршруте)."
+    },
+    {
+      "id": "impatiens-glandulifera",
+      "ru": "Недотрога железистая",
+      "lat": "Impatiens glandulifera Royle",
+      "family": "Balsaminaceae",
+      "status": "invasive",
+      "statusLabel": "Инвазивный (Чёрная книга)",
+      "lrs": "Не применяется как официнальное ЛРС",
+      "bav": "Нафтохиноны (лавсон), флавоноиды, кумарины",
+      "pharm": "В официальной медицине не применяется; объект мониторинга биологических инвазий",
+      "ecoRole": "Крупный инвазивный вид-трансформер сырых пойм; зафиксирован непосредственно рядом с точкой пробы воды р. Серебрянки."
+    },
+    {
+      "id": "impatiens-parviflora",
+      "ru": "Недотрога мелкоцветковая",
+      "lat": "Impatiens parviflora DC.",
+      "family": "Balsaminaceae",
+      "status": "invasive",
+      "statusLabel": "Инвазивный (Чёрная книга)",
+      "lrs": "Не применяется как официнальное ЛРС",
+      "bav": "Флавоноиды, фенолкарбоновые кислоты, сапонины",
+      "pharm": "В официальной медицине не применяется",
+      "ecoRole": "Массовый инвазивный вид теневых нарушенных участков городских лесопарков."
+    },
+    {
+      "id": "rhytisma-acerinum",
+      "ru": "Ритисма кленовая",
+      "lat": "Rhytisma acerinum (Pers.) Fr.",
+      "family": "Rhytismataceae (Грибы / Ascomycota)",
+      "status": "bioindicator",
+      "statusLabel": "Гриб-биоиндикатор",
+      "lrs": "Не является растением и ЛРС (сумчатый гриб на листьях клёна)",
+      "bav": "Специфические пигменты стромы (вызывает «чёрную пятнистость» клёна)",
+      "pharm": "Медицинского применения не имеет; диагностический объект экологического мониторинга",
+      "ecoRole": "Признанный биоиндикатор чистоты воздуха: крайне чувствителен к диоксиду серы (SO₂) и исчезает в сильно загазованных зонах."
+    },
+    {
+      "id": "symphoricarpos-albus",
+      "ru": "Снежноягодник белый",
+      "lat": "Symphoricarpos albus (L.) S.F.Blake",
+      "family": "Caprifoliaceae",
+      "status": "other",
+      "statusLabel": "Декоративный (слабоядовит)",
+      "lrs": "Не входит в ГФ РФ",
+      "bav": "Сапонины и следовые количества изохинолиновых алкалоидов в плодах",
+      "pharm": "Имеет токсикологическое значение: при проглатывании ягод возможно раздражение ЖКТ",
+      "ecoRole": "Газоустойчивый кустарник городского озеленения вдоль аллей."
+    },
+    {
+      "id": "cirsium-oleraceum",
+      "ru": "Бодяк огородный",
+      "lat": "Cirsium oleraceum (L.) Scop.",
+      "family": "Asteraceae",
+      "status": "other",
+      "statusLabel": "Местная флора",
+      "lrs": "Не входит в ГФ РФ (описан в народной фитотерапии)",
+      "bav": "Флавоноиды (линарин, пектолинарин), фенолкарбоновые кислоты, инулин",
+      "pharm": "Описаны мягкие противовоспалительные и антиоксидантные свойства (неофицинально)",
+      "ecoRole": "Аборигенный влаголюбивый вид сырых пойм и богатых железом почв у р. Серебрянки."
+    },
+    {
+      "id": "acer-platanoides",
+      "ru": "Клён платанолистный",
+      "lat": "Acer platanoides L.",
+      "family": "Sapindaceae",
+      "status": "other",
+      "statusLabel": "Местная флора",
+      "lrs": "Не входит в ГФ РФ",
+      "bav": "Флавоноиды, дубильные вещества, фенолкарбоновые кислоты в листьях",
+      "pharm": "В официальной медицине не применяется",
+      "ecoRole": "Основная лесообразующая и парковая порода Москвы; служит субстратом для биоиндикатора Rhytisma acerinum (уверенность ИИ 39% — требует визуального подтверждения)."
+    },
+    {
+      "id": "physocarpus-opulifolius",
+      "ru": "Пузыреплодник калинолистный",
+      "lat": "Physocarpus opulifolius (L.) Maxim.",
+      "family": "Rosaceae",
+      "status": "other",
+      "statusLabel": "Интродуцент / озеленение",
+      "lrs": "Не входит в ГФ РФ",
+      "bav": "Полифенолы, флавоноиды, дубильные вещества",
+      "pharm": "В официальной медицине не применяется",
+      "ecoRole": "Североамериканский кустарник живых изгородей; устойчив к городской среде и задерживает пыль."
+    },
+    {
+      "id": "ulmus-americana",
+      "ru": "Вяз американский",
+      "lat": "Ulmus americana L.",
+      "family": "Ulmaceae",
+      "status": "other",
+      "statusLabel": "Интродуцент / озеленение",
+      "lrs": "В РФ как ЛРС не применяется",
+      "bav": "Слизи (полисахариды) и дубильные вещества в коре",
+      "pharm": "В отечественной фармакопее не используется",
+      "ecoRole": "Парковое дерево вдоль аллеи у м. Измайловская."
+    },
+    {
+      "id": "cornus-sericea",
+      "ru": "Кизил блестящий (Дёрен)",
+      "lat": "Cornus sericea L.",
+      "family": "Cornaceae",
+      "status": "other",
+      "statusLabel": "Интродуцент / озеленение",
+      "lrs": "Не входит в ГФ РФ",
+      "bav": "Дубильные вещества, антоцианы, иридоиды",
+      "pharm": "В официальной медицине РФ не применяется",
+      "ecoRole": "Декоративный кустарник парковых посадок (возможен близкий вид Cornus alba)."
+    },
+    {
+      "id": "hosta-ventricosa",
+      "ru": "Хоста вздутая",
+      "lat": "Hosta ventricosa Stearn",
+      "family": "Asparagaceae",
+      "status": "other",
+      "statusLabel": "Декоративная культура",
+      "lrs": "Не входит в ГФ РФ",
+      "bav": "Стероидные сапонины (по данным фитохимических обзоров)",
+      "pharm": "В официальной медицине не применяется",
+      "ecoRole": "Теневыносливый декоративный многолетник озеленения у м. Измайловская."
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-izm-01",
+      "speciesId": "betula-pendula",
+      "campus": "Измайлово",
+      "coords": [
+        55.796398,
+        37.785468
+      ],
+      "date": "2026-09-21",
+      "time": "06:38:06",
+      "score": 77.7,
+      "accuracy": 16.2,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (77.7%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-02",
+      "speciesId": "acer-negundo",
+      "campus": "Измайлово",
+      "coords": [
+        55.796398,
+        37.785468
+      ],
+      "date": "2026-09-21",
+      "time": "06:39:55",
+      "score": 99.4,
+      "accuracy": 16.2,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (99.4%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-03",
+      "speciesId": "ulmus-americana",
+      "campus": "Измайлово",
+      "coords": [
+        55.787583,
+        37.778743
+      ],
+      "date": "2026-09-21",
+      "time": "10:51:35",
+      "score": 91.6,
+      "accuracy": 5.3,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (91.6%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-04",
+      "speciesId": "impatiens-glandulifera",
+      "campus": "Измайлово",
+      "coords": [
+        55.787395,
+        37.77393
+      ],
+      "date": "2026-09-21",
+      "time": "10:59:44",
+      "score": 100.0,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (100.0%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-05",
+      "speciesId": "acer-negundo",
+      "campus": "Измайлово",
+      "coords": [
+        55.787395,
+        37.77393
+      ],
+      "date": "2026-09-21",
+      "time": "11:00:06",
+      "score": 91.5,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (91.5%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-06",
+      "speciesId": "sambucus-nigra",
+      "campus": "Измайлово",
+      "coords": [
+        55.787435,
+        37.774536
+      ],
+      "date": "2026-09-21",
+      "time": "11:05:17",
+      "score": 98.5,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (98.5%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-07",
+      "speciesId": "cornus-sericea",
+      "campus": "Измайлово",
+      "coords": [
+        55.787435,
+        37.774536
+      ],
+      "date": "2026-09-21",
+      "time": "11:05:40",
+      "score": 67.7,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (67.7%); альт.: Cornus alba",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-08",
+      "speciesId": "acer-negundo",
+      "campus": "Измайлово",
+      "coords": [
+        55.787393,
+        37.774411
+      ],
+      "date": "2026-09-21",
+      "time": "11:06:21",
+      "score": 99.5,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (99.5%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-09",
+      "speciesId": "acer-negundo",
+      "campus": "Измайлово",
+      "coords": [
+        55.787468,
+        37.774707
+      ],
+      "date": "2026-09-21",
+      "time": "11:06:38",
+      "score": 87.8,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (87.8%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-10",
+      "speciesId": "acer-platanoides",
+      "campus": "Измайлово",
+      "coords": [
+        55.787468,
+        37.774707
+      ],
+      "date": "2026-09-21",
+      "time": "11:06:53",
+      "score": 39.0,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (39.0%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-11",
+      "speciesId": "cirsium-oleraceum",
+      "campus": "Измайлово",
+      "coords": [
+        55.787458,
+        37.774828
+      ],
+      "date": "2026-09-21",
+      "time": "11:07:23",
+      "score": 99.0,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (99.0%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-12",
+      "speciesId": "salix-triandra",
+      "campus": "Измайлово",
+      "coords": [
+        55.787477,
+        37.774935
+      ],
+      "date": "2026-09-21",
+      "time": "11:09:11",
+      "score": 86.6,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (86.6%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-13",
+      "speciesId": "urtica-dioica",
+      "campus": "Измайлово",
+      "coords": [
+        55.787558,
+        37.776365
+      ],
+      "date": "2026-09-21",
+      "time": "11:09:55",
+      "score": 64.3,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (64.3%); альт.: Nicandra physalodes",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-14",
+      "speciesId": "betula-pendula",
+      "campus": "Измайлово",
+      "coords": [
+        55.787565,
+        37.777016
+      ],
+      "date": "2026-09-21",
+      "time": "11:10:30",
+      "score": 61.2,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (61.2%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-15",
+      "speciesId": "rhytisma-acerinum",
+      "campus": "Измайлово",
+      "coords": [
+        55.787537,
+        37.777153
+      ],
+      "date": "2026-09-21",
+      "time": "11:11:54",
+      "score": 85.2,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (85.2%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-16",
+      "speciesId": "physocarpus-opulifolius",
+      "campus": "Измайлово",
+      "coords": [
+        55.787614,
+        37.780019
+      ],
+      "date": "2026-09-21",
+      "time": "11:14:35",
+      "score": 89.9,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (89.9%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-17",
+      "speciesId": "sorbus-aucuparia",
+      "campus": "Измайлово",
+      "coords": [
+        55.787614,
+        37.780019
+      ],
+      "date": "2026-09-21",
+      "time": "11:15:09",
+      "score": 99.3,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (99.3%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-18",
+      "speciesId": "symphoricarpos-albus",
+      "campus": "Измайлово",
+      "coords": [
+        55.787619,
+        37.780595
+      ],
+      "date": "2026-09-21",
+      "time": "11:15:25",
+      "score": 96.1,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (96.1%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-19",
+      "speciesId": "sorbus-aucuparia",
+      "campus": "Измайлово",
+      "coords": [
+        55.787647,
+        37.781708
+      ],
+      "date": "2026-09-21",
+      "time": "11:17:42",
+      "score": 99.1,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (99.1%)",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-20",
+      "speciesId": "hosta-ventricosa",
+      "campus": "Измайлово",
+      "coords": [
+        55.787647,
+        37.781708
+      ],
+      "date": "2026-09-21",
+      "time": "11:18:22",
+      "score": 57.5,
+      "accuracy": 3.0,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (57.5%); альт.: Hosta plantaginea",
+      "photo": ""
+    },
+    {
+      "id": "obs-izm-21",
+      "speciesId": "impatiens-parviflora",
+      "campus": "Измайлово",
+      "coords": [
+        55.787595,
+        37.782489
+      ],
+      "date": "2026-09-21",
+      "time": "11:18:57",
+      "score": 92.1,
+      "accuracy": 3.8,
+      "source": "Flora Incognita",
+      "note": "Определено в Flora Incognita (92.1%)",
+      "photo": ""
+    }
+  ],
+  "lichens": []
+};
 
-    // Инициализация карты прямо на Патриаршем пруду (зум 16)
-    const map = L.map('map').setView(PATRIKI_COORDS, 16);
+    let APP_DATA = null;
+    let devState = {
+      active: false,
+      mode: 'local', // 'github' | 'local'
+      owner: 'hikaio00',
+      repo: 'ecosechenov',
+      branch: 'main',
+      token: '',
+      picking: false,
+      unsavedChanges: 0,
+      pendingImages: {} // { "images/obs-xxx.jpg": "base64..." }
+    };
 
-    // 5 вариантов карт без ключей API
-    const tileConfigs = [
-      {
-        id: 'osm',
-        name: 'OpenStreetMap',
-        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        attr: '&copy; OpenStreetMap',
-        maxZoom: 19
-      },
-      {
-        id: '2gis',
-        name: '2ГИС (Москва)',
-        url: 'https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1',
-        attr: '&copy; 2GIS',
-        maxZoom: 18
-      },
-      {
-        id: 'google-m',
-        name: 'Google Схема',
-        url: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ru',
-        attr: '&copy; Google Maps',
-        maxZoom: 20
-      },
-      {
-        id: 'google-y',
-        name: 'Google Спутник',
-        url: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
-        attr: '&copy; Google Maps',
-        maxZoom: 20
-      },
-      {
-        id: 'esri',
-        name: 'Спутник Esri',
-        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        attr: '&copy; Esri',
-        maxZoom: 19
-      }
-    ];
+    const STATUS_LABELS = {
+      gf: 'ГФ РФ (Фармакопейное)',
+      official: 'Официнальное ЛРС',
+      invasive: 'Инвазивный (Чёрная книга)',
+      bioindicator: 'Гриб-биоиндикатор',
+      other: 'Местная / декоративная флора'
+    };
 
-    const statusEl = document.getElementById('tileStatus');
-    const buttonsEl = document.getElementById('layerButtons');
-    let currentLayer = null;
-    let loadedCount = 0;
-    let errorCount = 0;
-
-    function updateStatus(layerName) {
-      if (errorCount > 0 && loadedCount === 0) {
-        statusEl.className = 'status err';
-        statusEl.textContent = `${layerName}: ошибка загрузки (${errorCount})`;
-      } else if (errorCount > 0) {
-        statusEl.className = 'status err';
-        statusEl.textContent = `${layerName}: загружено ${loadedCount}, ошибок ${errorCount}`;
-      } else {
-        statusEl.className = 'status';
-        statusEl.textContent = `${layerName}: работает (плиток: ${loadedCount})`;
-      }
+    // =========================================================================
+    // УТИЛИТЫ
+    // =========================================================================
+    function showToast(msg, type = 'ok') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + type;
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 3800);
     }
 
-    function setBaseLayer(cfg) {
-      if (currentLayer) {
-        map.removeLayer(currentLayer);
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function slugify(str) {
+      return String(str).toLowerCase()
+        .replace(/[^a-z0-9а-яё]+/gi, '-')
+        .replace(/^-+|-+$/g, '') || ('sp-' + Date.now());
+    }
+
+    function statusBadgeClass(st) {
+      return ({
+        gf: 'b-gf',
+        official: 'b-official',
+        invasive: 'b-invasive',
+        bioindicator: 'b-bioindicator',
+        other: 'b-other'
+      })[st] || 'b-other';
+    }
+
+    function floraMarkerColor(st) {
+      return ({
+        gf: '#15803d',
+        official: '#0f766e',
+        invasive: '#be185d',
+        bioindicator: '#b45309',
+        other: '#4d7c0f'
+      })[st] || '#15803d';
+    }
+
+    function floraMarkerEmoji(st) {
+      if (st === 'bioindicator') return '🍄';
+      if (st === 'invasive') return '⚠️';
+      return '🌿';
+    }
+
+    function waterHasExceedance(w) {
+      return w.fe > 0.3 || w.nh4_tox > 0.05 || w.gH > 19.5;
+    }
+
+    function computeWaterAlerts(w) {
+      const a = [];
+      if (w.fe > 0.3) a.push(`Fe (${w.fe} > 0,3 мг/л)`);
+      if (w.nh4_tox > 0.05) a.push(`NH₄⁺ tox (${w.nh4_tox} > 0,05 мг/л)`);
+      if (w.gH > 19.5) a.push(`gH (${w.gH} > 19,5 °dH)`);
+      if (w.pH >= 8.5) a.push('pH = 8,5 (верхняя граница СанПиН)');
+      if (w.po4 >= 0.5) a.push(`PO₄³⁻ повышен (${w.po4} мг/л)`);
+      return a.length ? a.join('; ') : 'Превышений ПДК СанПиН не выявлено';
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
       }
-      loadedCount = 0;
-      errorCount = 0;
-      statusEl.className = 'status';
-      statusEl.textContent = `${cfg.name}: загрузка...`;
+      return btoa(binary);
+    }
 
-      currentLayer = L.tileLayer(cfg.url, {
-        attribution: cfg.attr,
-        maxZoom: cfg.maxZoom
-      });
-
-      currentLayer.on('tileload', () => {
-        loadedCount++;
-        updateStatus(cfg.name);
-      });
-      currentLayer.on('tileerror', () => {
-        errorCount++;
-        updateStatus(cfg.name);
-      });
-
-      currentLayer.addTo(map);
-
-      document.querySelectorAll('.map-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.id === cfg.id);
+    function compressImageToBase64(file, maxDim = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
       });
     }
 
-    // Создаём кнопки переключения
-    tileConfigs.forEach(cfg => {
-      const btn = document.createElement('button');
-      btn.className = 'map-btn';
-      btn.dataset.id = cfg.id;
-      btn.textContent = cfg.name;
-      btn.onclick = () => setBaseLayer(cfg);
-      buttonsEl.appendChild(btn);
+    function getPhotoSrc(photoPath) {
+      if (!photoPath) return '';
+      if (devState.pendingImages[photoPath]) {
+        return 'data:image/jpeg;base64,' + devState.pendingImages[photoPath];
+      }
+      return photoPath;
+    }
+
+    function getSpeciesById(id) {
+      return APP_DATA.species.find(s => s.id === id);
+    }
+
+    // =========================================================================
+    // КАРТА LEAFLET (ТОЛЬКО 2 ПРОВЕРЕННЫЕ КАРТЫ: GOOGLE СХЕМА И OPENSTREETMAP)
+    // =========================================================================
+    const map = L.map('map', { zoomControl: true }).setView([55.735, 37.60], 11);
+
+    const baseMaps = {
+      google: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ru', {
+        attribution: '&copy; Google Maps',
+        maxZoom: 20
+      }),
+      osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      })
+    };
+
+    let activeBasemapKey = 'google';
+    baseMaps.google.addTo(map);
+
+    document.querySelectorAll('.bm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.basemap;
+        if (key === activeBasemapKey) return;
+        map.removeLayer(baseMaps[activeBasemapKey]);
+        baseMaps[key].addTo(map);
+        activeBasemapKey = key;
+        document.querySelectorAll('.bm-btn').forEach(b => b.classList.toggle('active', b.dataset.basemap === key));
+      });
     });
 
-    // Включаем OpenStreetMap по умолчанию
-    setBaseLayer(tileConfigs[0]);
+    const layers = {
+      campuses: L.layerGroup().addTo(map),
+      waters: L.layerGroup().addTo(map),
+      routes: L.layerGroup().addTo(map),
+      flora: L.layerGroup().addTo(map),
+      lichens: L.layerGroup().addTo(map)
+    };
 
-    // Метка водоёма на Маяковской (Патриарший пруд)
-    const waterIcon = L.divIcon({
-      className: '',
-      html: '<div class="water-pin"><span>💧</span></div>',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
-      popupAnchor: [0, -18]
+    document.querySelectorAll('.layer-toggles .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer;
+        btn.classList.toggle('active');
+        if (btn.classList.contains('active')) layers[key].addTo(map);
+        else map.removeLayer(layers[key]);
+      });
     });
 
-    const marker = L.marker(PATRIKI_COORDS, { icon: waterIcon }).addTo(map);
+    function showSidebar(title, subtitle, html) {
+      document.querySelector('.sidebar-title').textContent = title;
+      document.querySelector('.sidebar-hint').textContent = subtitle;
+      document.getElementById('sidebar-content').innerHTML = html;
+    }
 
-    marker.bindPopup(`
-      <div class="popup-box">
-        <div class="popup-title">Патриарший пруд (Патрики)</div>
-        <div class="popup-sub">м. Маяковская · Неэкозона · Стоячий · Водопровод</div>
-        <div class="popup-grid">
-          <span class="popup-k">pH (норма 6,5–8,5)</span><span class="popup-v">7.5</span>
-          <span class="popup-k">Жёсткость gH / kH</span><span class="popup-v">10 / 4 °dH</span>
-          <span class="popup-k">NH₄⁺ / NH₄⁺ (tox)</span><span class="popup-v">1.0 / 0.018 мг/л</span>
-          <span class="popup-k">NO₃⁻ / NO₂⁻ / PO₄³⁻</span><span class="popup-v">0 / 0 / 0 мг/л</span>
-          <span class="popup-k">Железо Fe (ПДК 0,3)</span><span class="popup-v">0.3 мг/л (граница)</span>
-          <span class="popup-k">Медь Cu (ПДК 1,0)</span><span class="popup-v">0 мг/л</span>
-          <span class="popup-k">Интегральный ИЗВ-6</span><span class="popup-v">0.40 (Норма)</span>
+    function renderDefaultSidebar() {
+      const gfCount = APP_DATA.species.filter(s => s.status === 'gf').length;
+      const invCount = APP_DATA.species.filter(s => s.status === 'invasive').length;
+      showSidebar(
+        'Карточка объекта',
+        'Выберите корпус, водоём, экотропу или растение на карте.',
+        `
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">
+            <strong>Сводка по текущей базе (data.json):</strong>
+          </p>
+          <div class="stat-row"><span class="stat-key">Учебных корпусов</span><span class="stat-val">${APP_DATA.campuses.length}</span></div>
+          <div class="stat-row"><span class="stat-key">Водоёмов с гидрохимией</span><span class="stat-val">${APP_DATA.waters.length}</span></div>
+          <div class="stat-row"><span class="stat-key">Полевых точек флоры</span><span class="stat-val">${APP_DATA.observations.length}</span></div>
+          <div class="stat-row"><span class="stat-key">Уникальных видов в атласе</span><span class="stat-val">${APP_DATA.species.length}</span></div>
+          <div class="stat-row"><span class="stat-key">Из них фармакопейных (ГФ РФ)</span><span class="stat-val" style="color:var(--primary)">${gfCount}</span></div>
+          <div class="stat-row"><span class="stat-key">Инвазивных видов</span><span class="stat-val" style="color:var(--inv)">${invCount}</span></div>
+          <div class="stat-row"><span class="stat-key">Точек лишайников</span><span class="stat-val">${APP_DATA.lichens.length}</span></div>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-top:12px;">
+            Совет: нажми <strong>«Измайлово»</strong> над картой, чтобы приблизить реальный GPS-маршрут с 21 находкой из Flora Incognita.
+          </p>
+        `
+      );
+    }
+
+    function renderCampusSidebar(c) {
+      const obsCount = APP_DATA.observations.filter(o => o.campus === c.name).length;
+      const wCount = APP_DATA.waters.filter(w => w.district === c.name).length;
+      showSidebar(`Корпус: ${c.name}`, c.address, `
+        <div style="margin-bottom:10px;">
+          <span class="badge ${c.zoneType === 'eco' ? 'b-gf' : 'b-other'}">${escapeHtml(c.zone)}</span>
         </div>
-        <a class="popup-link" target="_blank" rel="noopener"
-           href="https://yandex.ru/maps/213/moscow/?ll=37.592181%2C55.763863&mode=whatshere&whatshere%5Bpoint%5D=37.592163%2C55.763285&whatshere%5Bzoom%5D=18.78&z=18.64">
-          Открыть точку на Яндекс Картах &rarr;
-        </a>
-      </div>
-    `);
+        <div class="stat-row"><span class="stat-key">Ближайшее метро</span><span class="stat-val">${escapeHtml(c.metroName)}</span></div>
+        <div class="stat-row"><span class="stat-key">Биотоп</span><span class="stat-val">${escapeHtml(c.biotope)}</span></div>
+        <div class="stat-row"><span class="stat-key">Собрано листьев берёзы</span><span class="stat-val">${c.leavesCollected} шт. (${c.treesCount} дер.)</span></div>
+        <div class="stat-row"><span class="stat-key">Проб воды рядом</span><span class="stat-val">${wCount}</span></div>
+        <div class="stat-row"><span class="stat-key">Точек флоры на карте</span><span class="stat-val">${obsCount}</span></div>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          ${escapeHtml(c.note)}
+        </p>
+      `);
+    }
 
-    // Сразу открываем карточку метки, чтобы было видно, как она сидит на карте
-    marker.openPopup();
+    function renderWaterSidebar(w) {
+      const hasExc = waterHasExceedance(w);
+      const devHtml = devState.active ? `
+        <div class="sidebar-dev-actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditWater('${w.id}')">✏️ Редактировать</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteWater('${w.id}')">🗑️ Удалить</button>
+        </div>` : '';
+      showSidebar(w.name, `${w.district} · ${w.zone} · ${w.flow}`, `
+        <div style="margin-bottom:10px;">
+          <span class="badge ${hasExc ? 'b-alert' : 'b-gf'}">${hasExc ? 'Есть превышения СанПиН' : 'В пределах норм СанПиН'}</span>
+          <span class="badge b-water" style="margin-left:4px;">${escapeHtml(w.feed || 'Естественное')}</span>
+        </div>
+        <div class="stat-row"><span class="stat-key">Координаты</span><span class="stat-val">${w.coords[0].toFixed(5)}, ${w.coords[1].toFixed(5)}</span></div>
+        <div class="stat-row"><span class="stat-key">pH (норма 6,5–8,5)</span><span class="stat-val">${w.pH}</span></div>
+        <div class="stat-row"><span class="stat-key">Жёсткость gH / kH</span><span class="stat-val" style="color:${w.gH > 19.5 ? '#b91c1c' : 'inherit'}">${w.gH} / ${w.kH} °dH</span></div>
+        <div class="stat-row"><span class="stat-key">NH₄⁺ / NH₄⁺ (tox)</span><span class="stat-val" style="color:${w.nh4_tox > 0.05 ? '#b91c1c' : 'inherit'}">${w.nh4} / ${w.nh4_tox} мг/л</span></div>
+        <div class="stat-row"><span class="stat-key">NO₃⁻ / NO₂⁻</span><span class="stat-val">${w.no3} / ${w.no2} мг/л</span></div>
+        <div class="stat-row"><span class="stat-key">Фосфаты PO₄³⁻</span><span class="stat-val">${w.po4} мг/л</span></div>
+        <div class="stat-row"><span class="stat-key">Железо Fe (ПДК 0,3)</span><span class="stat-val" style="color:${w.fe > 0.3 ? '#b91c1c' : '#166534'}">${w.fe} мг/л</span></div>
+        <div class="stat-row"><span class="stat-key">Медь Cu (ПДК 1,0)</span><span class="stat-val">${w.cu} мг/л</span></div>
+        <p style="font-size:12.8px; color:${hasExc ? '#991b1b' : 'var(--primary)'}; margin-top:10px;">
+          <strong>Статус по СанПиН:</strong> ${escapeHtml(w.alerts || computeWaterAlerts(w))}
+        </p>
+        ${w.yandex ? `<a href="${escapeHtml(w.yandex)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--water);">Открыть точку на Яндекс Картах &rarr;</a>` : ''}
+        ${devHtml}
+      `);
+    }
+
+    function renderObservationSidebar(obs) {
+      const sp = getSpeciesById(obs.speciesId);
+      if (!sp) return;
+      const photoUrl = getPhotoSrc(obs.photo);
+      const devHtml = devState.active ? `
+        <div class="sidebar-dev-actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditObservation('${obs.id}')">✏️ Редактировать</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteObservation('${obs.id}')">🗑️ Удалить</button>
+        </div>` : '';
+
+      showSidebar(sp.ru, `${sp.lat} · ${sp.family}`, `
+        ${photoUrl ? `<img class="sidebar-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(sp.ru)}" onclick="window.open(this.src, '_blank')" />` : ''}
+        <div style="margin-bottom:10px;">
+          <span class="badge ${statusBadgeClass(sp.status)}">${escapeHtml(sp.statusLabel)}</span>
+          <span class="badge b-other" style="margin-left:4px;">${escapeHtml(obs.campus)}</span>
+        </div>
+        <div class="stat-row"><span class="stat-key">Дата находки</span><span class="stat-val">${escapeHtml(obs.date)}${obs.time ? ' (' + escapeHtml(obs.time.slice(0,5)) + ')' : ''}</span></div>
+        <div class="stat-row"><span class="stat-key">Точные GPS</span><span class="stat-val">${obs.coords[0].toFixed(6)}, ${obs.coords[1].toFixed(6)}</span></div>
+        ${obs.score ? `<div class="stat-row"><span class="stat-key">Уверенность Flora Incognita</span><span class="stat-val">${obs.score}%${obs.accuracy ? ' (±' + obs.accuracy + ' м)' : ''}</span></div>` : ''}
+        <p style="font-size:13px; margin-top:10px;"><strong>ЛРС:</strong> ${escapeHtml(sp.lrs)}</p>
+        <p style="font-size:13px; margin-top:6px;"><strong>БАВ:</strong> ${escapeHtml(sp.bav)}</p>
+        <p style="font-size:13px; margin-top:6px;"><strong>Фармакология:</strong> ${escapeHtml(sp.pharm)}</p>
+        <p style="font-size:12.8px; color:var(--text-muted); margin-top:8px;"><strong>Экология:</strong> ${escapeHtml(sp.ecoRole)}</p>
+        ${obs.note ? `<p style="font-size:12.5px; color:var(--primary); margin-top:6px;"><strong>Заметка:</strong> ${escapeHtml(obs.note)}</p>` : ''}
+        ${devHtml}
+      `);
+    }
+
+    function renderLichenSidebar(lic) {
+      const photoUrl = getPhotoSrc(lic.photo);
+      const devHtml = devState.active ? `
+        <div class="sidebar-dev-actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditLichen('${lic.id}')">✏️ Редактировать</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLichen('${lic.id}')">🗑️ Удалить</button>
+        </div>` : '';
+      showSidebar(lic.name, `Лихеноиндикация · ${lic.campus}`, `
+        ${photoUrl ? `<img class="sidebar-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(lic.name)}" onclick="window.open(this.src, '_blank')" />` : ''}
+        <div class="stat-row"><span class="stat-key">Покрытие (палетка 10×10)</span><span class="stat-val">${lic.cover}%</span></div>
+        <div class="stat-row"><span class="stat-key">Субстрат</span><span class="stat-val">${escapeHtml(lic.substrate || '—')}</span></div>
+        <div class="stat-row"><span class="stat-key">Координаты</span><span class="stat-val">${lic.coords[0].toFixed(6)}, ${lic.coords[1].toFixed(6)}</span></div>
+        ${lic.note ? `<p style="font-size:13px; color:var(--text-muted); margin-top:10px;">${escapeHtml(lic.note)}</p>` : ''}
+        ${devHtml}
+      `);
+    }
+
+    // =========================================================================
+    // ПЕРЕРИСОВКА ВСЕГО ИНТЕРФЕЙСА ИЗ APP_DATA
+    // =========================================================================
+    function renderAll() {
+      renderKPIs();
+      renderMapObjects();
+      renderAtlasFilters();
+      renderAtlas();
+    }
+
+    function renderKPIs() {
+      document.getElementById('kpiCampuses').textContent = `${APP_DATA.campuses.length} корпусов`;
+      document.getElementById('kpiWaters').textContent = `${APP_DATA.waters.length} водоёмов`;
+      document.getElementById('kpiSpecies').textContent = `${APP_DATA.species.length} видов`;
+      document.getElementById('kpiObsSub').textContent = `${APP_DATA.observations.length} реальных точек (Flora Incognita)`;
+
+      document.getElementById('cntCampuses').textContent = APP_DATA.campuses.length;
+      document.getElementById('cntWaters').textContent = APP_DATA.waters.length;
+      document.getElementById('cntRoutes').textContent = APP_DATA.campuses.filter(c => c.routeCoords && c.routeCoords.length > 1).length;
+      document.getElementById('cntFlora').textContent = APP_DATA.observations.length;
+      document.getElementById('cntLichens').textContent = APP_DATA.lichens.length;
+      document.getElementById('chipLichens').style.display = (APP_DATA.lichens.length > 0 || devState.active) ? 'inline-flex' : 'none';
+    }
+
+    function renderMapObjects() {
+      Object.values(layers).forEach(lg => lg.clearLayers());
+
+      // Quick jump buttons
+      const jumps = document.getElementById('campus-jumps');
+      jumps.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.className = 'chip';
+      allBtn.textContent = 'Вся Москва';
+      allBtn.onclick = () => {
+        map.flyTo([55.735, 37.60], 11, { duration: 0.65 });
+        renderDefaultSidebar();
+      };
+      jumps.appendChild(allBtn);
+
+      APP_DATA.campuses.forEach(c => {
+        const jb = document.createElement('button');
+        jb.className = 'chip';
+        jb.textContent = c.name;
+        jb.onclick = () => {
+          if (c.id === 'izmailovo') {
+            map.flyTo([55.7875, 37.7785], 15, { duration: 0.7 });
+          } else {
+            map.flyTo(c.coords, 14, { duration: 0.7 });
+          }
+          renderCampusSidebar(c);
+        };
+        jumps.appendChild(jb);
+
+        // Campus marker
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-marker" style="width:30px;height:30px;background:${c.zoneType === 'eco' ? '#1f5c3a' : '#334155'};font-size:13px;">🏫</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+        const m = L.marker(c.coords, { icon }).addTo(layers.campuses);
+        m.bindPopup(`<strong>Корпус: ${escapeHtml(c.name)}</strong><br><span style="font-size:12px;">${escapeHtml(c.address)}</span>`);
+        m.on('click', () => renderCampusSidebar(c));
+
+        // Eco-route polyline
+        if (c.routeCoords && c.routeCoords.length > 1) {
+          const poly = L.polyline(c.routeCoords, {
+            color: '#6b46c1',
+            weight: c.id === 'izmailovo' ? 4.5 : 3.5,
+            opacity: 0.82,
+            dashArray: c.id === 'izmailovo' ? null : '8, 6'
+          }).addTo(layers.routes);
+          poly.bindPopup(`<strong>Экотропа: ${escapeHtml(c.name)}</strong><br>${escapeHtml(c.routeDesc)}`);
+          poly.on('click', () => {
+            showSidebar(`Экотропа: ${c.name}`, `${c.metroName} → ${c.address}`, `
+              <p style="font-size:13.5px; margin-bottom:10px;">${escapeHtml(c.routeDesc)}</p>
+              <div class="stat-row"><span class="stat-key">Биотоп</span><span class="stat-val">${escapeHtml(c.biotope)}</span></div>
+              <div class="stat-row"><span class="stat-key">Точек трека</span><span class="stat-val">${c.routeCoords.length}</span></div>
+            `);
+          });
+        }
+      });
+
+      // Waters
+      APP_DATA.waters.forEach(w => {
+        const col = waterHasExceedance(w) ? '#c53030' : '#156585';
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-marker water-marker" style="width:28px;height:28px;background:${col}"><span>💧</span></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const wm = L.marker(w.coords, { icon }).addTo(layers.waters);
+        wm.bindPopup(`<strong>${escapeHtml(w.name)}</strong><br>pH: ${w.pH} | Fe: ${w.fe} мг/л | gH: ${w.gH}`);
+        wm.on('click', () => renderWaterSidebar(w));
+      });
+
+      // Flora observations with gentle anti-overlap visual spiral for identical coordinates
+      const coordBuckets = {};
+      APP_DATA.observations.forEach(obs => {
+        const key = `${obs.coords[0].toFixed(6)},${obs.coords[1].toFixed(6)}`;
+        const count = coordBuckets[key] || 0;
+        coordBuckets[key] = count + 1;
+
+        let displayCoords = [obs.coords[0], obs.coords[1]];
+        if (count > 0) {
+          const angle = count * 2.1;
+          const r = 0.000045 * (1 + Math.floor(count / 4) * 0.5);
+          displayCoords = [obs.coords[0] + r * Math.cos(angle), obs.coords[1] + r * Math.sin(angle) * 1.6];
+        }
+
+        const sp = getSpeciesById(obs.speciesId);
+        if (!sp) return;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-marker" style="width:24px;height:24px;background:${floraMarkerColor(sp.status)};font-size:11.5px;">${floraMarkerEmoji(sp.status)}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        const fm = L.marker(displayCoords, { icon }).addTo(layers.flora);
+        fm.bindPopup(`<strong>${escapeHtml(sp.ru)}</strong><br><em>${escapeHtml(sp.lat)}</em><br><span style="font-size:12px;">${escapeHtml(sp.statusLabel)}</span>`);
+        fm.on('click', () => renderObservationSidebar(obs));
+      });
+
+      // Lichens
+      APP_DATA.lichens.forEach(lic => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-marker" style="width:24px;height:24px;background:#b45309;font-size:11px;">🟡</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        const lm = L.marker(lic.coords, { icon }).addTo(layers.lichens);
+        lm.bindPopup(`<strong>${escapeHtml(lic.name)}</strong><br>Покрытие: ${lic.cover}%`);
+        lm.on('click', () => renderLichenSidebar(lic));
+      });
+    }
+
+    // =========================================================================
+    // ФАРМАКОГНОСТИЧЕСКИЙ АТЛАС
+    // =========================================================================
+    const atlasGrid = document.getElementById('atlasGrid');
+    const atlasSearch = document.getElementById('atlasSearch');
+    const atlasStatus = document.getElementById('atlasStatusFilter');
+    const atlasCampus = document.getElementById('atlasCampusFilter');
+
+    function renderAtlasFilters() {
+      const current = atlasCampus.value;
+      const campusesWithObs = [...new Set(APP_DATA.observations.map(o => o.campus))];
+      atlasCampus.innerHTML = '<option value="all">Все площадки</option>' +
+        campusesWithObs.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (campusesWithObs.includes(current)) atlasCampus.value = current;
+    }
+
+    window.jumpToSpeciesOnMap = function(speciesId) {
+      const obsList = APP_DATA.observations.filter(o => o.speciesId === speciesId);
+      if (!obsList.length) return;
+      document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' });
+      const floraBtn = document.querySelector('.layer-toggles .chip[data-layer="flora"]');
+      if (floraBtn && !floraBtn.classList.contains('active')) floraBtn.click();
+      setTimeout(() => {
+        map.flyTo(obsList[0].coords, 17, { duration: 0.8 });
+        renderObservationSidebar(obsList[0]);
+      }, 300);
+    };
+
+    function renderAtlas() {
+      const q = atlasSearch.value.trim().toLowerCase();
+      const st = atlasStatus.value;
+      const cp = atlasCampus.value;
+
+      const filtered = APP_DATA.species.filter(sp => {
+        const obsForSp = APP_DATA.observations.filter(o => o.speciesId === sp.id);
+        if (!obsForSp.length) return false;
+        if (st !== 'all' && sp.status !== st) return false;
+        if (cp !== 'all' && !obsForSp.some(o => o.campus === cp)) return false;
+        if (!q) return true;
+        const hay = `${sp.ru} ${sp.lat} ${sp.family} ${sp.lrs} ${sp.bav} ${sp.pharm} ${sp.ecoRole} ${sp.statusLabel}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        atlasGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--text-muted);background:var(--bg);border-radius:16px;">По вашему запросу ничего не найдено. Попробуйте сбросить фильтры.</div>`;
+        return;
+      }
+
+      atlasGrid.innerHTML = filtered.map(sp => {
+        const obsForSp = APP_DATA.observations.filter(o => o.speciesId === sp.id);
+        const campuses = [...new Set(obsForSp.map(o => o.campus))];
+        const firstPhoto = obsForSp.map(o => getPhotoSrc(o.photo)).find(Boolean);
+        return `
+          <article class="plant-card">
+            ${firstPhoto ? `<img class="plant-photo" src="${escapeHtml(firstPhoto)}" alt="${escapeHtml(sp.ru)}" />` : ''}
+            <div class="plant-top">
+              <div>
+                <div class="plant-ru">${escapeHtml(sp.ru)}</div>
+                <div class="plant-lat">${escapeHtml(sp.lat)} · ${escapeHtml(sp.family)}</div>
+              </div>
+              <span class="badge ${statusBadgeClass(sp.status)}">${escapeHtml(sp.statusLabel)}</span>
+            </div>
+            <div class="plant-meta">
+              <div><strong>ЛРС:</strong> ${escapeHtml(sp.lrs)}</div>
+              <div><strong>БАВ:</strong> ${escapeHtml(sp.bav)}</div>
+              <div><strong>Фармакология:</strong> ${escapeHtml(sp.pharm)}</div>
+              <div><strong>Экология:</strong> ${escapeHtml(sp.ecoRole)}</div>
+            </div>
+            <div class="plant-foot">
+              <div class="plant-tags">
+                ${campuses.map(c => `<span class="mini-tag">${escapeHtml(c)} (${obsForSp.filter(o => o.campus === c).length})</span>`).join('')}
+              </div>
+              <button class="map-jump-link" onclick="jumpToSpeciesOnMap('${sp.id}')">Показать на карте &rarr;</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    atlasSearch.addEventListener('input', renderAtlas);
+    atlasStatus.addEventListener('change', renderAtlas);
+    atlasCampus.addEventListener('change', renderAtlas);
+
+    // =========================================================================
+    // РЕЖИМ РАЗРАБОТЧИКА (ТОЛЬКО ДЛЯ ЛИЛИ — ЧЕРЕЗ GITHUB API ИЛИ ЛОКАЛЬНО)
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    function updateDevUI() {
+      const bar = document.getElementById('devBar');
+      const trig = document.getElementById('devOpenBtn');
+      bar.classList.toggle('open', devState.active);
+      trig.classList.toggle('active', devState.active);
+      trig.textContent = devState.active ? '🔓 Разработчик (вкл)' : '🔒 Разработчик';
+
+      const modeBadge = document.getElementById('devModeBadge');
+      modeBadge.textContent = devState.mode === 'github'
+        ? `GitHub: ${devState.owner}/${devState.repo}`
+        : 'Локальный тест';
+
+      const chBadge = document.getElementById('devChangesBadge');
+      chBadge.textContent = `Изменений: ${devState.unsavedChanges}`;
+      chBadge.classList.toggle('unsaved', devState.unsavedChanges > 0);
+
+      document.getElementById('btnPublishGitHub').style.display = devState.mode === 'github' ? 'inline-block' : 'none';
+      renderKPIs();
+    }
+
+    function setPickingMode(flag) {
+      devState.picking = flag;
+      document.getElementById('map').classList.toggle('picking-mode', flag);
+      document.getElementById('pickBanner').classList.toggle('open', flag);
+      const btn = document.getElementById('btnPickMode');
+      btn.classList.toggle('picking', flag);
+      btn.textContent = flag ? 'Кликни по карте...' : '+ Добавить метку (клик по карте)';
+    }
+
+    document.getElementById('devOpenBtn').addEventListener('click', () => {
+      if (devState.active) {
+        document.getElementById('devBar').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const saved = localStorage.getItem('ecosechenov_dev_cfg');
+      if (saved) {
+        try {
+          const cfg = JSON.parse(saved);
+          document.getElementById('ghOwner').value = cfg.owner || 'hikaio00';
+          document.getElementById('ghRepo').value = cfg.repo || 'ecosechenov';
+          document.getElementById('ghBranch').value = cfg.branch || 'main';
+          document.getElementById('ghToken').value = cfg.token || '';
+        } catch (e) {}
+      }
+      openModal('devLoginModal');
+    });
+
+    document.getElementById('btnLocalDev').addEventListener('click', () => {
+      devState.active = true;
+      devState.mode = 'local';
+      closeModal('devLoginModal');
+      updateDevUI();
+      showToast('Локальный режим разработчика включён. После правок можно скачать data.json.');
+    });
+
+    document.getElementById('btnConfirmDevLogin').addEventListener('click', async () => {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() || 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      if (!owner || !repo || !token) {
+        showToast('Заполни владельца, репозиторий и Personal Access Token.', 'err');
+        return;
+      }
+      const btn = document.getElementById('btnConfirmDevLogin');
+      btn.disabled = true;
+      btn.textContent = 'Проверка...';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error('Не удалось авторизоваться (код ' + res.status + '). Проверь токен и права Contents: Read and write.');
+        const repoData = await res.json();
+        if (repoData.permissions && repoData.permissions.push === false) {
+          throw new Error('У токена нет прав на запись в репозиторий.');
+        }
+        devState.active = true;
+        devState.mode = 'github';
+        devState.owner = owner;
+        devState.repo = repo;
+        devState.branch = branch;
+        devState.token = token;
+        if (document.getElementById('ghRemember').checked) {
+          localStorage.setItem('ecosechenov_dev_cfg', JSON.stringify({ owner, repo, branch, token }));
+        } else {
+          localStorage.removeItem('ecosechenov_dev_cfg');
+        }
+        closeModal('devLoginModal');
+        updateDevUI();
+        showToast('Режим разработчика активирован! Можно ставить метки прямо на карте.');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Войти с GitHub';
+      }
+    });
+
+    document.getElementById('btnDevLogout').addEventListener('click', () => {
+      setPickingMode(false);
+      devState.active = false;
+      devState.token = '';
+      localStorage.removeItem('ecosechenov_dev_cfg');
+      updateDevUI();
+      renderDefaultSidebar();
+      showToast('Вы вышли из режима разработчика.');
+    });
+
+    document.getElementById('btnPickMode').addEventListener('click', () => {
+      setPickingMode(!devState.picking);
+      if (devState.picking) {
+        document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+    document.getElementById('btnCancelPick').addEventListener('click', () => setPickingMode(false));
+
+    map.on('click', (e) => {
+      if (!devState.active || !devState.picking) return;
+      setPickingMode(false);
+      openAddMarkerModal(e.latlng.lat, e.latlng.lng);
+    });
+
+    // Marker Modal Logic
+    let currentMarkerType = 'plant';
+
+    function switchMarkerType(type) {
+      currentMarkerType = type;
+      document.querySelectorAll('#markerTypeTabs .modal-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.type === type);
+      });
+      document.getElementById('formPlant').style.display = type === 'plant' ? 'block' : 'none';
+      document.getElementById('formWater').style.display = type === 'water' ? 'block' : 'none';
+      document.getElementById('formLichen').style.display = type === 'lichen' ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('#markerTypeTabs .modal-tab').forEach(t => {
+      t.addEventListener('click', () => switchMarkerType(t.dataset.type));
+    });
+
+    function populateSpeciesSelect(selectedId = '') {
+      const sel = document.getElementById('pSpeciesSelect');
+      sel.innerHTML = APP_DATA.species.map(s =>
+        `<option value="${escapeHtml(s.id)}">${escapeHtml(s.ru)} (${escapeHtml(s.lat)})</option>`
+      ).join('') + '<option value="__new__">+ Добавить новый вид в атлас...</option>';
+      if (selectedId) sel.value = selectedId;
+      document.getElementById('newSpeciesFields').style.display = sel.value === '__new__' ? 'block' : 'none';
+    }
+
+    document.getElementById('pSpeciesSelect').addEventListener('change', (e) => {
+      document.getElementById('newSpeciesFields').style.display = e.target.value === '__new__' ? 'block' : 'none';
+    });
+
+    function openAddMarkerModal(lat, lon) {
+      document.getElementById('markerModalTitle').textContent = 'Добавить метку на карту';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('markerTypeTabs').style.display = 'flex';
+      switchMarkerType('plant');
+      document.getElementById('mLat').value = lat.toFixed(6);
+      document.getElementById('mLon').value = lon.toFixed(6);
+      populateSpeciesSelect();
+      document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('pScore').value = '';
+      document.getElementById('pNote').value = '';
+      document.getElementById('pPhoto').value = '';
+      ['spRu', 'spLat', 'spFamily', 'spLrs', 'spBav', 'spPharm', 'spEco', 'wName', 'wYandex', 'lName', 'lSubstrate', 'lNote'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      ['wPH', 'wGH', 'wKH', 'wNH4', 'wNH4Tox', 'wNO3', 'wNO2', 'wPO4', 'wFe', 'wCu', 'lCover'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('lPhoto').value = '';
+      openModal('markerModal');
+    }
+
+    window.openEditObservation = function(id) {
+      const obs = APP_DATA.observations.find(o => o.id === id);
+      if (!obs) return;
+      document.getElementById('markerModalTitle').textContent = 'Редактировать точку флоры';
+      document.getElementById('editItemId').value = obs.id;
+      document.getElementById('markerTypeTabs').style.display = 'none';
+      switchMarkerType('plant');
+      document.getElementById('mLat').value = obs.coords[0];
+      document.getElementById('mLon').value = obs.coords[1];
+      populateSpeciesSelect(obs.speciesId);
+      document.getElementById('pCampus').value = obs.campus;
+      document.getElementById('pDate').value = obs.date || '';
+      document.getElementById('pScore').value = obs.score || '';
+      document.getElementById('pNote').value = obs.note || '';
+      document.getElementById('pPhoto').value = '';
+      openModal('markerModal');
+    };
+
+    window.deleteObservation = function(id) {
+      if (!confirm('Удалить эту точку растения с карты?')) return;
+      APP_DATA.observations = APP_DATA.observations.filter(o => o.id !== id);
+      devState.unsavedChanges++;
+      updateDevUI();
+      renderAll();
+      renderDefaultSidebar();
+      showToast('Точка удалена. Не забудь нажать «Опубликовать на GitHub».');
+    };
+
+    window.openEditWater = function(id) {
+      const w = APP_DATA.waters.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('markerModalTitle').textContent = 'Редактировать водоём';
+      document.getElementById('editItemId').value = w.id;
+      document.getElementById('markerTypeTabs').style.display = 'none';
+      switchMarkerType('water');
+      document.getElementById('mLat').value = w.coords[0];
+      document.getElementById('mLon').value = w.coords[1];
+      document.getElementById('wName').value = w.name;
+      document.getElementById('wDistrict').value = w.district;
+      document.getElementById('wFlow').value = w.flow;
+      document.getElementById('wPH').value = w.pH;
+      document.getElementById('wGH').value = w.gH;
+      document.getElementById('wKH').value = w.kH;
+      document.getElementById('wNH4').value = w.nh4;
+      document.getElementById('wNH4Tox').value = w.nh4_tox;
+      document.getElementById('wNO3').value = w.no3;
+      document.getElementById('wNO2').value = w.no2;
+      document.getElementById('wPO4').value = w.po4;
+      document.getElementById('wFe').value = w.fe;
+      document.getElementById('wCu').value = w.cu;
+      document.getElementById('wYandex').value = w.yandex || '';
+      openModal('markerModal');
+    };
+
+    window.deleteWater = function(id) {
+      if (!confirm('Удалить этот водоём с карты?')) return;
+      APP_DATA.waters = APP_DATA.waters.filter(w => w.id !== id);
+      devState.unsavedChanges++;
+      updateDevUI();
+      renderAll();
+      renderDefaultSidebar();
+      showToast('Водоём удалён. Не забудь опубликовать изменения.');
+    };
+
+    window.openEditLichen = function(id) {
+      const lic = APP_DATA.lichens.find(x => x.id === id);
+      if (!lic) return;
+      document.getElementById('markerModalTitle').textContent = 'Редактировать точку лишайника';
+      document.getElementById('editItemId').value = lic.id;
+      document.getElementById('markerTypeTabs').style.display = 'none';
+      switchMarkerType('lichen');
+      document.getElementById('mLat').value = lic.coords[0];
+      document.getElementById('mLon').value = lic.coords[1];
+      document.getElementById('lName').value = lic.name;
+      document.getElementById('lCampus').value = lic.campus;
+      document.getElementById('lCover').value = lic.cover;
+      document.getElementById('lSubstrate').value = lic.substrate || '';
+      document.getElementById('lNote').value = lic.note || '';
+      document.getElementById('lPhoto').value = '';
+      openModal('markerModal');
+    };
+
+    window.deleteLichen = function(id) {
+      if (!confirm('Удалить точку лишайника?')) return;
+      APP_DATA.lichens = APP_DATA.lichens.filter(x => x.id !== id);
+      devState.unsavedChanges++;
+      updateDevUI();
+      renderAll();
+      renderDefaultSidebar();
+      showToast('Точка лишайника удалена.');
+    };
+
+    document.getElementById('btnSaveMarker').addEventListener('click', async () => {
+      const lat = parseFloat(document.getElementById('mLat').value);
+      const lon = parseFloat(document.getElementById('mLon').value);
+      if (Number.isNaN(lat) || Number.isNaN(lon)) {
+        showToast('Укажи корректные координаты.', 'err');
+        return;
+      }
+      const editId = document.getElementById('editItemId').value;
+
+      if (currentMarkerType === 'plant') {
+        let speciesId = document.getElementById('pSpeciesSelect').value;
+        if (speciesId === '__new__') {
+          const ru = document.getElementById('spRu').value.trim();
+          const latName = document.getElementById('spLat').value.trim();
+          if (!ru || !latName) {
+            showToast('Введи русское и латинское название нового вида.', 'err');
+            return;
+          }
+          const st = document.getElementById('spStatus').value;
+          speciesId = slugify(latName);
+          if (!getSpeciesById(speciesId)) {
+            APP_DATA.species.push({
+              id: speciesId,
+              ru,
+              lat: latName,
+              family: document.getElementById('spFamily').value.trim() || '—',
+              status: st,
+              statusLabel: STATUS_LABELS[st] || 'Другое',
+              lrs: document.getElementById('spLrs').value.trim() || 'Не входит в ГФ РФ',
+              bav: document.getElementById('spBav').value.trim() || '—',
+              pharm: document.getElementById('spPharm').value.trim() || '—',
+              ecoRole: document.getElementById('spEco').value.trim() || 'Полевая находка.'
+            });
+          }
+        }
+
+        const photoFile = document.getElementById('pPhoto').files[0];
+        let photoPath = '';
+        if (editId) {
+          const old = APP_DATA.observations.find(o => o.id === editId);
+          if (old) photoPath = old.photo || '';
+        }
+        if (photoFile) {
+          const compressed = await compressImageToBase64(photoFile);
+          photoPath = `images/${speciesId}-${Date.now()}.jpg`;
+          devState.pendingImages[photoPath] = compressed.base64;
+        }
+
+        const obsObj = {
+          id: editId || ('obs-' + Date.now()),
+          speciesId,
+          campus: document.getElementById('pCampus').value,
+          coords: [lat, lon],
+          date: document.getElementById('pDate').value || new Date().toISOString().slice(0, 10),
+          time: '',
+          score: document.getElementById('pScore').value ? parseFloat(document.getElementById('pScore').value) : null,
+          accuracy: null,
+          source: 'Режим разработчика',
+          note: document.getElementById('pNote').value.trim(),
+          photo: photoPath
+        };
+
+        if (editId) {
+          const idx = APP_DATA.observations.findIndex(o => o.id === editId);
+          if (idx !== -1) APP_DATA.observations[idx] = obsObj;
+        } else {
+          APP_DATA.observations.push(obsObj);
+        }
+        closeModal('markerModal');
+        devState.unsavedChanges++;
+        updateDevUI();
+        renderAll();
+        renderObservationSidebar(obsObj);
+        showToast('Точка растения сохранена локально. Нажми «Опубликовать на GitHub» для обновления сайта.');
+      }
+
+      if (currentMarkerType === 'water') {
+        const name = document.getElementById('wName').value.trim();
+        if (!name) { showToast('Укажи название водоёма.', 'err'); return; }
+        const wObj = {
+          id: editId || ('water-' + Date.now()),
+          name,
+          short: name.slice(0, 18),
+          district: document.getElementById('wDistrict').value,
+          zone: ['Измайлово', 'Тропарёво'].includes(document.getElementById('wDistrict').value) ? 'Экозона' : 'Городская застройка',
+          flow: document.getElementById('wFlow').value,
+          feed: 'Естественное',
+          coords: [lat, lon],
+          yandex: document.getElementById('wYandex').value.trim(),
+          pH: parseFloat(document.getElementById('wPH').value) || 7.5,
+          gH: parseFloat(document.getElementById('wGH').value) || 0,
+          kH: parseFloat(document.getElementById('wKH').value) || 0,
+          nh4: parseFloat(document.getElementById('wNH4').value) || 0,
+          nh4_tox: parseFloat(document.getElementById('wNH4Tox').value) || 0,
+          no3: parseFloat(document.getElementById('wNO3').value) || 0,
+          no2: parseFloat(document.getElementById('wNO2').value) || 0,
+          po4: parseFloat(document.getElementById('wPO4').value) || 0,
+          fe: parseFloat(document.getElementById('wFe').value) || 0,
+          cu: parseFloat(document.getElementById('wCu').value) || 0,
+          photo: ''
+        };
+        wObj.alerts = computeWaterAlerts(wObj);
+        if (editId) {
+          const idx = APP_DATA.waters.findIndex(w => w.id === editId);
+          if (idx !== -1) APP_DATA.waters[idx] = wObj;
+        } else {
+          APP_DATA.waters.push(wObj);
+        }
+        closeModal('markerModal');
+        devState.unsavedChanges++;
+        updateDevUI();
+        renderAll();
+        renderWaterSidebar(wObj);
+        showToast('Водоём сохранён локально.');
+      }
+
+      if (currentMarkerType === 'lichen') {
+        const name = document.getElementById('lName').value.trim();
+        if (!name) { showToast('Укажи название лишайника.', 'err'); return; }
+        const photoFile = document.getElementById('lPhoto').files[0];
+        let photoPath = '';
+        if (editId) {
+          const old = APP_DATA.lichens.find(x => x.id === editId);
+          if (old) photoPath = old.photo || '';
+        }
+        if (photoFile) {
+          const compressed = await compressImageToBase64(photoFile);
+          photoPath = `images/lichen-${Date.now()}.jpg`;
+          devState.pendingImages[photoPath] = compressed.base64;
+        }
+        const licObj = {
+          id: editId || ('lichen-' + Date.now()),
+          name,
+          campus: document.getElementById('lCampus').value,
+          cover: parseFloat(document.getElementById('lCover').value) || 0,
+          substrate: document.getElementById('lSubstrate').value.trim(),
+          note: document.getElementById('lNote').value.trim(),
+          coords: [lat, lon],
+          photo: photoPath
+        };
+        if (editId) {
+          const idx = APP_DATA.lichens.findIndex(x => x.id === editId);
+          if (idx !== -1) APP_DATA.lichens[idx] = licObj;
+        } else {
+          APP_DATA.lichens.push(licObj);
+        }
+        closeModal('markerModal');
+        devState.unsavedChanges++;
+        updateDevUI();
+        renderAll();
+        renderLichenSidebar(licObj);
+        showToast('Точка лишайника сохранена локально.');
+      }
+    });
+
+    // Download data.json backup
+    document.getElementById('btnDownloadJson').addEventListener('click', () => {
+      APP_DATA.meta.updatedAt = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(APP_DATA, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файл data.json скачан.');
+    });
+
+    // Publish directly to GitHub (images + data.json)
+    async function githubPutFile(path, base64Content, commitMsg) {
+      const apiBase = `https://api.github.com/repos/${devState.owner}/${devState.repo}/contents/${path}`;
+      const headers = {
+        Authorization: `Bearer ${devState.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      let sha = undefined;
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(devState.branch)}`, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+      const body = { message: commitMsg, content: base64Content, branch: devState.branch };
+      if (sha) body.sha = sha;
+      const putRes = await fetch(apiBase, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const errText = await putRes.text();
+        throw new Error(`Ошибка сохранения ${path} (${putRes.status}): ${errText.slice(0, 120)}`);
+      }
+    }
+
+    document.getElementById('btnPublishGitHub').addEventListener('click', async () => {
+      if (devState.mode !== 'github') return;
+      const btn = document.getElementById('btnPublishGitHub');
+      btn.disabled = true;
+      btn.textContent = 'Сохранение...';
+      try {
+        // 1. Upload pending images first
+        const imgEntries = Object.entries(devState.pendingImages);
+        for (const [imgPath, b64] of imgEntries) {
+          await githubPutFile(imgPath, b64, `Add field photo: ${imgPath}`);
+          delete devState.pendingImages[imgPath];
+        }
+        // 2. Upload updated data.json
+        APP_DATA.meta.updatedAt = new Date().toISOString().slice(0, 10);
+        const jsonBase64 = utf8ToBase64(JSON.stringify(APP_DATA, null, 2));
+        await githubPutFile('data.json', jsonBase64, 'Update bio-monitoring data via Developer Mode');
+
+        devState.unsavedChanges = 0;
+        updateDevUI();
+        showToast('Опубликовано на GitHub! Через 30–60 секунд обновления увидят все посетители.');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Опубликовать на GitHub';
+      }
+    });
+
+    // =========================================================================
+    // ЗАГРУЗКА ДАННЫХ ПРИ СТАРТЕ (data.json -> fallback DEFAULT_DATA)
+    // =========================================================================
+    async function initApp() {
+      try {
+        const res = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        APP_DATA = await res.json();
+      } catch (e) {
+        APP_DATA = structuredClone(DEFAULT_DATA);
+      }
+      renderAll();
+      renderDefaultSidebar();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
